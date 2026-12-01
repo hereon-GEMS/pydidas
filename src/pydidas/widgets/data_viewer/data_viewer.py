@@ -82,8 +82,6 @@ class DataViewer(WidgetWithParameters):
             "diffraction_exp": kwargs.get("plot2d_diffraction_exp", None),
             "use_data_info_action": kwargs.get("plot2d_use_data_info_action", False),
         }
-        self._child_viewers = {}
-        self._closed_child_refs = []
         self._create_widgets()
 
     def _create_widgets(self) -> None:
@@ -447,8 +445,6 @@ class DataViewer(WidgetWithParameters):
         viewer = DataViewer(parent=self)
         viewer.setWindowFlag(QtCore.Qt.WindowType.Window, True)
         viewer.setAttribute(QtCore.Qt.WidgetAttribute.WA_DeleteOnClose)
-        viewer.destroyed.connect(weak_partial(self._on_pop_out_destroyed, id(viewer)))
-        self._child_viewers[id(viewer)] = viewer
         title = self._config.get("plot_title") or "Dataset"
         viewer.setWindowTitle(f"Data Viewer - {title}")
         if "button_pop-out" in viewer._widgets:
@@ -464,21 +460,15 @@ class DataViewer(WidgetWithParameters):
         viewer.show()
         viewer.raise_()
 
-    def _on_pop_out_destroyed(
-        self, viewer_id: int, obj: QtCore.QObject | None = None
-    ) -> None:
-        """Remove the original Python reference after its Qt widget is deleted."""
-        if viewer_id in self._child_viewers:
-            _viewer = self._child_viewers.pop(viewer_id)
-            self._closed_child_refs.append(_viewer)
-
     def deleteLater(self) -> None:
         """
         Schedule deletion of the widget and all pop-out viewers.
 
-        Keep the pop-out wrappers alive until their destroyed signals remove
-        them, so pending Qt events cannot outlive their Python-side plots.
+        The pop-out viewers are owned by Qt as children of this widget and are
+        found via findChildren. No Python callbacks are connected to their
+        destroyed signal, as running Python code during the C++ destruction of
+        a widget can crash the interpreter.
         """
-        for _viewer in self._child_viewers.values():
+        for _viewer in self.findChildren(DataViewer):
             _viewer.hide()
         super().deleteLater()

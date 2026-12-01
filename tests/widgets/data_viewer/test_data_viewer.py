@@ -119,7 +119,7 @@ def test_pop_out__copies_axis_selection() -> None:
         _axes[0].set_to_value(3)
         _selector.process_new_slicing()
         _viewer._widgets["button_pop-out"].click()
-        _child = next(iter(_viewer._child_viewers.values()))
+        _child = _viewer.findChildren(DataViewer)[0]
         _child_selector = _child.findChild(AxesSelector)
         assert _child_selector.current_slice == _selector.current_slice
         assert (
@@ -141,7 +141,7 @@ def test_pop_out__opens_independent_window(parent_visible: bool) -> None:
         _viewer.setVisible(parent_visible)
         _viewer._widgets["button_pop-out"].click()
         PydidasQApplication.instance().processEvents()
-        _child = next(iter(_viewer._child_viewers.values()))
+        _child = _viewer.findChildren(DataViewer)[0]
         assert _child is not None
         assert _child.isWindow()
         assert _child.isVisible()

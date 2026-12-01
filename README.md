@@ -29,7 +29,8 @@ Pydidas should be installed in a clean environment to allow pydidas to fix the
 required dependency versions. This environment should be used exclusively for
 pydidas and no further packages should be installed.
 
-Pydidas requires **Python version 3.11, 3.12, or 3.13**.
+Pydidas requires **Python 3.11 to 3.14**.
+Please note that free-threaded Python builds like 3.14t are currently untested.
 
 ### Preparing the environment
 

@@ -690,124 +690,97 @@ PluginCollection singleton which holds all registered plugins and allows to
 get new instances of these plugins.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="pydidas.plugins.BaseFitPlugin">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pydidas.plugins.</span></span><span class="sig-name descname"><span class="pre">BaseFitPlugin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pydidas.plugins.BaseFitPlugin" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pydidas.plugins.</span></span><span class="sig-name descname"><span class="pre">BaseFitPlugin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pydidas.plugins.BaseFitPlugin" title="Link to this definition">#</a></dt>
 <dd><p>Fit a single peak to the input data.</p>
 <p>This plugin allows to fit the input data with any function defined in the
 pydidas.core.fitting package.</p>
 <dl class="py method">
-<dt class="sig sig-object py" id="pydidas.plugins.BaseFitPlugin.check_center_positions">
-<span class="sig-name descname"><span class="pre">check_center_positions</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#pydidas.plugins.BaseFitPlugin.check_center_positions" title="Link to this definition">#</a></dt>
-<dd><p>Check the fitted center position.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Flag whether all centers are in the input x range.</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>bool</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="pydidas.plugins.BaseFitPlugin.check_min_peak_height">
-<span class="sig-name descname"><span class="pre">check_min_peak_height</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#pydidas.plugins.BaseFitPlugin.check_min_peak_height" title="Link to this definition">#</a></dt>
-<dd><p>Check the minimum peak height and return the flag whether it is okay.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Flag whether the input data has a sufficiently large peak.</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>bool</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
 <dt class="sig sig-object py" id="pydidas.plugins.BaseFitPlugin.create_detailed_results">
-<span class="sig-name descname"><span class="pre">create_detailed_results</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">results</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="core/dataset.html#pydidas.core.Dataset" title="pydidas.core.dataset.Dataset"><span class="pre">Dataset</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_fit_params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="headerlink" href="#pydidas.plugins.BaseFitPlugin.create_detailed_results" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">create_detailed_results</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">results</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="core/dataset.html#pydidas.core.Dataset" title="pydidas.core.dataset.Dataset"><span class="pre">Dataset</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_fit_params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pydidas.plugins.BaseFitPlugin.create_detailed_results" title="Link to this definition">#</a></dt>
 <dd><p>Create the detailed results for a single fit.</p>
-<p>This method will return detailed information to display for the user. The return
-format is a dictionary with four keys:
-First, “n_plots” which determines the number of plots. Second, “plot_titles”
-gives a title for each subplot. Third, “plot_ylabels” gives a y-axis label for
-each subplot. Fourth, “items” provides a list with the different items to be
-plotted. Each list entry must be a dictionary with the following keys: “plot”
-[to determine the plot number], “label” [for the legend label] and “data” with
-the actual data.</p>
+<p>This method will return detailed information to display for the user.
+The return format is a dictionary with four keys:
+First, “n_plots” which determines the number of plots. Second,
+“plot_titles” gives a title for each subplot. Third, “plot_ylabels”
+gives a y-axis label for each subplot. Fourth, “items” provides a
+list with the different items to be plotted. Each list entry must be
+a dictionary with the following keys:</p>
+<blockquote>
+<div><dl class="simple">
+<dt>“plot”<span class="classifier">int</span></dt><dd><p>Key to determine the plot number.</p>
+</dd>
+<dt>“label”<span class="classifier">str</span></dt><dd><p>For the legend label.</p>
+</dd>
+<dt>“data”:  Dataset</dt><dd><p>The actual data to be plotted.</p>
+</dd>
+</dl>
+</div></blockquote>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>results</strong> (<a class="reference internal" href="core/dataset.html#pydidas.core.Dataset" title="pydidas.core.Dataset"><em>pydidas.core.Dataset</em></a>) – The Dataset with the regular results.</p></li>
-<li><p><strong>start_fit_params</strong> (<em>tuple</em><em>[</em><em>float</em><em>]</em>) – The list with the starting fit params.</p></li>
+<li><p><strong>results</strong> (<a class="reference internal" href="core/dataset.html#pydidas.core.Dataset" title="pydidas.core.Dataset"><em>Dataset</em></a>) – The Dataset with the regular results.</p></li>
+<li><p><strong>start_fit_params</strong> (<em>tuple</em><em>[</em><em>float</em><em>, </em><em>...</em><em>]</em>) – The tuple with the starting fit parameters.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The dictionary with the detailed results in the format expected by pydidas.</p>
+<dd class="field-even"><p>The dictionary with the detailed results in the format
+expected by pydidas.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>dict</p>
+<dd class="field-odd"><p>dict[str, Any]</p>
 </dd>
 </dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="pydidas.plugins.BaseFitPlugin.create_fit_start_param_dict">
-<span class="sig-name descname"><span class="pre">create_fit_start_param_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pydidas.plugins.BaseFitPlugin.create_fit_start_param_dict" title="Link to this definition">#</a></dt>
-<dd><p>Create a dictionary with preset fit starting values.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pydidas.plugins.BaseFitPlugin.create_result_dataset">
 <span class="sig-name descname"><span class="pre">create_result_dataset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">valid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="core/dataset.html#pydidas.core.Dataset" title="pydidas.core.dataset.Dataset"><span class="pre">Dataset</span></a></span></span><a class="headerlink" href="#pydidas.plugins.BaseFitPlugin.create_result_dataset" title="Link to this definition">#</a></dt>
-<dd><p>Create new Dataset for detailed results from the original data and the fit.</p>
-<p>Note that this method does not update the new metadata with the fit
-parameters. The new dataset includes a second dimensions with entries
-for the raw data, the data fit and the residual.</p>
+<dd><p>Create a Dataset containing the selected fit outputs and metadata.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>valid</strong> (<em>bool</em><em>, </em><a class="reference internal" href="core/parameter.html#pydidas.core.Parameter.optional" title="pydidas.core.Parameter.optional"><em>optional</em></a>) – Flat to confirm the results are valid. The default is True.</p>
+<dd class="field-odd"><p><strong>valid</strong> (<em>bool</em><em>, </em><a class="reference internal" href="core/parameter.html#pydidas.core.Parameter.optional" title="pydidas.core.Parameter.optional"><em>optional</em></a>) – Flag to confirm the results are valid. The default is True.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>new_data</strong> – The new dataset.</p>
+<dd class="field-even"><p><strong>new_data</strong> – The new dataset with the output data as defined by the
+fit_output parameter.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="core/dataset.html#pydidas.core.Dataset" title="pydidas.core.Dataset">pydidas.core.Dataset</a></p>
+<dd class="field-odd"><p><a class="reference internal" href="core/dataset.html#pydidas.core.Dataset" title="pydidas.core.Dataset">Dataset</a></p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pydidas.plugins.BaseFitPlugin.detailed_results">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">detailed_results</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span></span><a class="headerlink" href="#pydidas.plugins.BaseFitPlugin.detailed_results" title="Link to this definition">#</a></dt>
-<dd><p>Get the detailed results for the FitSinglePeak plugin.</p>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">detailed_results</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#pydidas.plugins.BaseFitPlugin.detailed_results" title="Link to this definition">#</a></dt>
+<dd><p>Get the detailed results for the fit plugin.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>The dictionary with detailed results.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>dict</p>
+<dd class="field-even"><p>dict[str or None, dict[str, Any]]</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pydidas.plugins.BaseFitPlugin.execute">
-<span class="sig-name descname"><span class="pre">execute</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="core/dataset.html#pydidas.core.Dataset" title="pydidas.core.dataset.Dataset"><span class="pre">Dataset</span></a></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="core/dataset.html#pydidas.core.Dataset" title="pydidas.core.dataset.Dataset"><span class="pre">Dataset</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pydidas.plugins.BaseFitPlugin.execute" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">execute</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="core/dataset.html#pydidas.core.Dataset" title="pydidas.core.dataset.Dataset"><span class="pre">Dataset</span></a></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="core/dataset.html#pydidas.core.Dataset" title="pydidas.core.dataset.Dataset"><span class="pre">Dataset</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pydidas.plugins.BaseFitPlugin.execute" title="Link to this definition">#</a></dt>
 <dd><p>Fit a peak to the data.</p>
-<p>Note that the results includes the original data, the fitted data and
-the residual and that the fit Parameters are included in the kwarg
-metadata.</p>
+<p>Fit parameters are included in the returned keyword arguments.
+Detailed plots are available through detailed_results when requested.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>data</strong> (<a class="reference internal" href="core/dataset.html#pydidas.core.Dataset" title="pydidas.core.Dataset"><em>pydidas.core.Dataset</em></a>) – The input Dataset</p></li>
-<li><p><strong>**kwargs</strong> (<em>dict</em>) – Any calling keyword arguments.</p></li>
+<li><p><strong>data</strong> (<a class="reference internal" href="core/dataset.html#pydidas.core.Dataset" title="pydidas.core.Dataset"><em>Dataset</em></a>) – The input Dataset</p></li>
+<li><p><strong>**kwargs</strong> (<em>Any</em>) – Any calling keyword arguments.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><ul class="simple">
-<li><p><strong>_data</strong> (<em>pydidas.core.Dataset</em>) – The image data.</p></li>
-<li><p><strong>kwargs</strong> (<em>dict</em>) – Any calling kwargs, appended by any changes in the function.</p></li>
+<li><p><strong>data</strong> (<em>Dataset</em>) – The fit results as a Dataset.</p></li>
+<li><p><strong>kwargs</strong> (<em>dict[str, Any]</em>) – Any calling kwargs, appended by any changes in the function.</p></li>
 </ul>
 </p>
 </dd>
@@ -830,39 +803,33 @@ metadata.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pydidas.plugins.BaseFitPlugin.get_parameter_config_widget">
-<span class="sig-name descname"><span class="pre">get_parameter_config_widget</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">QWidget</span></span></span><a class="headerlink" href="#pydidas.plugins.BaseFitPlugin.get_parameter_config_widget" title="Link to this definition">#</a></dt>
-<dd><p>Get the unique configuration widget associated with this Plugin.</p>
+<span class="sig-name descname"><span class="pre">get_parameter_config_widget</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">type</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="widgets/plugin_config_widgets.html#pydidas.widgets.plugin_config_widgets.GenericPluginConfigWidget" title="pydidas.widgets.plugin_config_widgets.GenericPluginConfigWidget"><span class="pre">GenericPluginConfigWidget</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pydidas.plugins.BaseFitPlugin.get_parameter_config_widget" title="Link to this definition">#</a></dt>
+<dd><p>Get the unique configuration widget class associated with this Plugin.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The unique ParameterConfig widget</p>
+<dd class="field-odd"><p>The unique ParameterConfig widget class.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>QtWidgets.QWidget</p>
+<dd class="field-even"><p>type[<a class="reference internal" href="widgets/plugin_config_widgets.html#pydidas.widgets.plugin_config_widgets.GenericPluginConfigWidget" title="pydidas.widgets.plugin_config_widgets.GenericPluginConfigWidget">GenericPluginConfigWidget</a>]</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pydidas.plugins.BaseFitPlugin.pre_execute">
-<span class="sig-name descname"><span class="pre">pre_execute</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pydidas.plugins.BaseFitPlugin.pre_execute" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">pre_execute</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pydidas.plugins.BaseFitPlugin.pre_execute" title="Link to this definition">#</a></dt>
 <dd><p>Set up the required functions and fit variable labels.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pydidas.plugins.BaseFitPlugin.prepare_input_data">
-<span class="sig-name descname"><span class="pre">prepare_input_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="core/dataset.html#pydidas.core.Dataset" title="pydidas.core.dataset.Dataset"><span class="pre">Dataset</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pydidas.plugins.BaseFitPlugin.prepare_input_data" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">prepare_input_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="core/dataset.html#pydidas.core.Dataset" title="pydidas.core.dataset.Dataset"><span class="pre">Dataset</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pydidas.plugins.BaseFitPlugin.prepare_input_data" title="Link to this definition">#</a></dt>
 <dd><p>Prepare and store the input data.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>data</strong> (<a class="reference internal" href="core/dataset.html#pydidas.core.Dataset" title="pydidas.core.Dataset"><em>Dataset</em></a>) – The input data.</p>
 </dd>
 </dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="pydidas.plugins.BaseFitPlugin.update_fit_param_bounds">
-<span class="sig-name descname"><span class="pre">update_fit_param_bounds</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pydidas.plugins.BaseFitPlugin.update_fit_param_bounds" title="Link to this definition">#</a></dt>
-<dd><p>Update the fitting bounds from Parameters.</p>
 </dd></dl>
 
 </dd></dl>
@@ -1440,11 +1407,11 @@ label.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="pydidas.plugins.pyFAIintegrationBase">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pydidas.plugins.</span></span><span class="sig-name descname"><span class="pre">pyFAIintegrationBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pydidas.plugins.pyFAIintegrationBase" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pydidas.plugins.</span></span><span class="sig-name descname"><span class="pre">pyFAIintegrationBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pydidas.plugins.pyFAIintegrationBase" title="Link to this definition">#</a></dt>
 <dd><p>Provide basic functionality for the concrete integration plugins.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pydidas.plugins.pyFAIintegrationBase.check_and_set_custom_mask">
-<span class="sig-name descname"><span class="pre">check_and_set_custom_mask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pydidas.plugins.pyFAIintegrationBase.check_and_set_custom_mask" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">check_and_set_custom_mask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pydidas.plugins.pyFAIintegrationBase.check_and_set_custom_mask" title="Link to this definition">#</a></dt>
 <dd><p>Check the kwargs for a custom mask and set it, if available.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -1455,13 +1422,13 @@ label.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pydidas.plugins.pyFAIintegrationBase.convert_radial_range_values">
-<span class="sig-name descname"><span class="pre">convert_radial_range_values</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">from_unit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'2theta</span> <span class="pre">/</span> <span class="pre">deg'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'2theta</span> <span class="pre">/</span> <span class="pre">rad'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'Q</span> <span class="pre">/</span> <span class="pre">A^-1'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'Q</span> <span class="pre">/</span> <span class="pre">nm^-1'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'r</span> <span class="pre">/</span> <span class="pre">mm'</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">to_unit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'2theta</span> <span class="pre">/</span> <span class="pre">deg'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'2theta</span> <span class="pre">/</span> <span class="pre">rad'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'Q</span> <span class="pre">/</span> <span class="pre">A^-1'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'Q</span> <span class="pre">/</span> <span class="pre">nm^-1'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'r</span> <span class="pre">/</span> <span class="pre">mm'</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pydidas.plugins.pyFAIintegrationBase.convert_radial_range_values" title="Link to this definition">#</a></dt>
-<dd><p>Convert and store the radial range values from the given unit to the given unit.</p>
+<span class="sig-name descname"><span class="pre">convert_radial_range_values</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">from_unit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'2theta</span> <span class="pre">/</span> <span class="pre">deg'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'2theta</span> <span class="pre">/</span> <span class="pre">rad'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'Q</span> <span class="pre">/</span> <span class="pre">A^-1'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'Q</span> <span class="pre">/</span> <span class="pre">nm^-1'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'r</span> <span class="pre">/</span> <span class="pre">mm'</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">to_unit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'2theta</span> <span class="pre">/</span> <span class="pre">deg'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'2theta</span> <span class="pre">/</span> <span class="pre">rad'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'Q</span> <span class="pre">/</span> <span class="pre">A^-1'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'Q</span> <span class="pre">/</span> <span class="pre">nm^-1'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'r</span> <span class="pre">/</span> <span class="pre">mm'</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pydidas.plugins.pyFAIintegrationBase.convert_radial_range_values" title="Link to this definition">#</a></dt>
+<dd><p>Convert and store the radial range values between the given units.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>from_unit</strong> (<em>Literal</em><em>[</em><em>&quot;2theta / deg&quot;</em><em>, </em><em>&quot;2theta / rad&quot;</em><em>, </em><em>&quot;Q / A^-1&quot;</em><em>, </em><em>&quot;Q / nm^-1&quot;</em><em>, </em><em>&quot;r / mm&quot;</em><em>]</em>) – The previous unit.</p></li>
-<li><p><strong>to_unit</strong> (<em>Literal</em><em>[</em><em>&quot;2theta / deg&quot;</em><em>, </em><em>&quot;2theta / rad&quot;</em><em>, </em><em>&quot;Q / A^-1&quot;</em><em>, </em><em>&quot;Q / nm^-1&quot;</em><em>, </em><em>&quot;r / mm&quot;</em><em>]</em>) – The new unit.</p></li>
+<li><p><strong>from_unit</strong> (<em>str</em>) – The previous unit.</p></li>
+<li><p><strong>to_unit</strong> (<em>str</em>) – The new unit.</p></li>
 </ul>
 </dd>
 </dl>
@@ -1469,7 +1436,7 @@ label.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pydidas.plugins.pyFAIintegrationBase.execute">
-<span class="sig-name descname"><span class="pre">execute</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pydidas.plugins.pyFAIintegrationBase.execute" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">execute</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="core/dataset.html#pydidas.core.Dataset" title="pydidas.core.dataset.Dataset"><span class="pre">Dataset</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pydidas.plugins.pyFAIintegrationBase.execute" title="Link to this definition">#</a></dt>
 <dd><p>To be implemented by the concrete subclass.</p>
 </dd></dl>
 
@@ -1477,16 +1444,15 @@ label.</p>
 <dt class="sig sig-object py" id="pydidas.plugins.pyFAIintegrationBase.get_azimuthal_range_in_deg">
 <span class="sig-name descname"><span class="pre">get_azimuthal_range_in_deg</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pydidas.plugins.pyFAIintegrationBase.get_azimuthal_range_in_deg" title="Link to this definition">#</a></dt>
 <dd><p>Get the azimuthal range from the Parameters in degree.</p>
-<p>If the <cite>use_azimuthal_range</cite> parameter is True and both the lower and
-upper range limits are larger than zero, the tuple with both values
-is returned. Otherwise, the return is None which corresponds to
-pyFAI auto ranges.</p>
+<p>Convert the native azimuthal range to degrees. If no valid explicit
+range is selected, return the full circle for the current integration
+discontinuity.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>The azimuthal range for the pyFAI integration in degrees.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>None | tuple[float, float]</p>
+<dd class="field-even"><p>tuple[float, float] or None</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1495,16 +1461,15 @@ pyFAI auto ranges.</p>
 <dt class="sig sig-object py" id="pydidas.plugins.pyFAIintegrationBase.get_azimuthal_range_in_rad">
 <span class="sig-name descname"><span class="pre">get_azimuthal_range_in_rad</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pydidas.plugins.pyFAIintegrationBase.get_azimuthal_range_in_rad" title="Link to this definition">#</a></dt>
 <dd><p>Get the azimuthal range from the Parameters in radians.</p>
-<p>If the <cite>use_azimuthal_range</cite> parameter is True and both the lower and
-upper range limits are larger than zero, the tuple with both values
-is returned. Otherwise, the return is None which corresponds to
-pyFAI auto ranges.</p>
+<p>Convert the native azimuthal range to radians. If no valid explicit
+range is selected, return the full circle for the current integration
+discontinuity.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>The azimuthal range for the pyFAI integration in radian.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>None | tuple[float, float]</p>
+<dd class="field-even"><p>tuple[float, float] or None</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1513,11 +1478,10 @@ pyFAI auto ranges.</p>
 <dt class="sig sig-object py" id="pydidas.plugins.pyFAIintegrationBase.get_azimuthal_range_native">
 <span class="sig-name descname"><span class="pre">get_azimuthal_range_native</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pydidas.plugins.pyFAIintegrationBase.get_azimuthal_range_native" title="Link to this definition">#</a></dt>
 <dd><p>Get the azimuthal range from the Parameters in native units.</p>
-<p>If the <cite>use_azimuthal_range</cite> parameter is True and both the lower and
-upper range limits are larger than zero, the tuple with both values
-is returned.  Otherwise, the return is the full circle which
-encompasses (-180, 180) if the integration discontinuity is located
-at pi, and (0, 360) otherwise.</p>
+<p>If azi_use_range selects an explicit range with increasing bounds,
+return the normalized bounds. Otherwise, return the full circle:
+(-180, 180) degrees for a discontinuity at pi, or (0, 360) degrees
+otherwise. For radian units, return the corresponding radian bounds.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>The azimuthal range for the pyFAI integration.</p>
@@ -1537,7 +1501,7 @@ at pi, and (0, 360) otherwise.</p>
 <dd class="field-odd"><p>The unique ParameterConfig widget</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>QtWidgets.QWidget</p>
+<dd class="field-even"><p>type[QtWidgets.QWidget]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1563,16 +1527,16 @@ at pi, and (0, 360) otherwise.</p>
 <dt class="sig sig-object py" id="pydidas.plugins.pyFAIintegrationBase.get_radial_range">
 <span class="sig-name descname"><span class="pre">get_radial_range</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pydidas.plugins.pyFAIintegrationBase.get_radial_range" title="Link to this definition">#</a></dt>
 <dd><p>Get the radial range from the Parameters.</p>
-<p>If the <cite>use_azimuthal_range</cite> parameter is True and both the lower and
-upper range limits are larger than zero, the tuple with both values
-is returned. Otherwise, the return is None which corresponds to
-pyFAI auto ranges.</p>
+<p>If rad_use_range selects an explicit range with nonnegative lower
+bound and increasing limits, return the bounds. Otherwise, return
+None for automatic ranges and log a warning for invalid explicit
+bounds.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>The radial range for the pyFAI integration.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>None | tuple[float, float]</p>
+<dd class="field-even"><p>tuple[float, float] or None</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1584,6 +1548,12 @@ pyFAI auto ranges.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>unit</strong> (<em>str</em>) – The new unit of the range.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The converted range, or None when automatic ranges are selected.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[float, float] or None</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1604,22 +1574,21 @@ pyFAI auto ranges.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pydidas.plugins.pyFAIintegrationBase.load_and_set_mask">
-<span class="sig-name descname"><span class="pre">load_and_set_mask</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pydidas.plugins.pyFAIintegrationBase.load_and_set_mask" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">load_and_set_mask</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pydidas.plugins.pyFAIintegrationBase.load_and_set_mask" title="Link to this definition">#</a></dt>
 <dd><p>Load and store the mask.</p>
-<p>If defined (and the file exists), the locally defined detector mask
-Parameter will be used. If not, the global QSetting detector mask
-will be used.</p>
+<p>Load the mask specified by the experiment’s detector_mask_file
+Parameter. An empty path means that no external mask is selected.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pydidas.plugins.pyFAIintegrationBase.modulate_and_store_azi_range">
-<span class="sig-name descname"><span class="pre">modulate_and_store_azi_range</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pydidas.plugins.pyFAIintegrationBase.modulate_and_store_azi_range" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">modulate_and_store_azi_range</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pydidas.plugins.pyFAIintegrationBase.modulate_and_store_azi_range" title="Link to this definition">#</a></dt>
 <dd><p>Try to modulate the azimuthal range to be compatible with pyFAI.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pydidas.plugins.pyFAIintegrationBase.pre_execute">
-<span class="sig-name descname"><span class="pre">pre_execute</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pydidas.plugins.pyFAIintegrationBase.pre_execute" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">pre_execute</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pydidas.plugins.pyFAIintegrationBase.pre_execute" title="Link to this definition">#</a></dt>
 <dd><p>Check and load the mask and set up the AzimuthalIntegrator.</p>
 </dd></dl>
 
@@ -1693,10 +1662,7 @@ will be used.</p>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pydidas.plugins.BaseFitPlugin"><code class="docutils literal notranslate"><span class="pre">BaseFitPlugin</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pydidas.plugins.BaseFitPlugin.check_center_positions"><code class="docutils literal notranslate"><span class="pre">BaseFitPlugin.check_center_positions</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pydidas.plugins.BaseFitPlugin.check_min_peak_height"><code class="docutils literal notranslate"><span class="pre">BaseFitPlugin.check_min_peak_height</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pydidas.plugins.BaseFitPlugin.create_detailed_results"><code class="docutils literal notranslate"><span class="pre">BaseFitPlugin.create_detailed_results</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pydidas.plugins.BaseFitPlugin.create_fit_start_param_dict"><code class="docutils literal notranslate"><span class="pre">BaseFitPlugin.create_fit_start_param_dict</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pydidas.plugins.BaseFitPlugin.create_result_dataset"><code class="docutils literal notranslate"><span class="pre">BaseFitPlugin.create_result_dataset</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pydidas.plugins.BaseFitPlugin.detailed_results"><code class="docutils literal notranslate"><span class="pre">BaseFitPlugin.detailed_results</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pydidas.plugins.BaseFitPlugin.execute"><code class="docutils literal notranslate"><span class="pre">BaseFitPlugin.execute</span></code></a></li>
@@ -1704,7 +1670,6 @@ will be used.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pydidas.plugins.BaseFitPlugin.get_parameter_config_widget"><code class="docutils literal notranslate"><span class="pre">BaseFitPlugin.get_parameter_config_widget</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pydidas.plugins.BaseFitPlugin.pre_execute"><code class="docutils literal notranslate"><span class="pre">BaseFitPlugin.pre_execute</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pydidas.plugins.BaseFitPlugin.prepare_input_data"><code class="docutils literal notranslate"><span class="pre">BaseFitPlugin.prepare_input_data</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pydidas.plugins.BaseFitPlugin.update_fit_param_bounds"><code class="docutils literal notranslate"><span class="pre">BaseFitPlugin.update_fit_param_bounds</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pydidas.plugins.BasePlugin"><code class="docutils literal notranslate"><span class="pre">BasePlugin</span></code></a><ul class="nav section-nav flex-column">

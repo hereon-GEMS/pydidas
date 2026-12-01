@@ -492,31 +492,19 @@ is a subclass of ndarray. This means that the base property will always point to
 an ndarray. However, Dataset views never share memory, and each Dataset view
 will create a new memory object.</p></li>
 </ol>
-<p>The following numpy ufuncs are reimplemented to preserver the metadata:
-flatten, max, mean, min, repeat, reshape, shape, sort, squeeze, sum, take,
-transpose, moveaxes.
-For other numpy ufuncs, metadata preservation is not guaranteed.</p>
-<p>The following numpy functions cannot be implemented because they are not defined
-in the ndarray:</p>
-<ul class="simple">
-<li><dl class="simple">
-<dt>numpy.roll:</dt><dd><p>This function will work but destroy metadata consistency. A custom
-implementation is given in the Dataset.roll() method which takes
-similar arguments as the numpy function but preserves the metadata.</p>
-</dd>
-</dl>
-</li>
-<li><dl class="simple">
-<dt>numpy.rollaxis:</dt><dd><p>This function is deprecated and moveaxes should be used instead.</p>
-</dd>
-</dl>
-</li>
-<li><dl class="simple">
-<dt>numpy.concatenate, numpy.stack, numpy.vstack, numpy.hstack, etc.:</dt><dd><p>These functions work but return pure ndarrays without metadata.</p>
-</dd>
-</dl>
-</li>
-</ul>
+<p>Dataset overrides several ndarray methods to provide operation-specific metadata
+handling, including flatten, max, mean, min, repeat, reshape, ravel, shape, sort,
+squeeze, sum, take, and transpose. It also provides <code class="docutils literal notranslate"><span class="pre">Dataset.roll</span></code>. This does
+not mean that every similarly named NumPy function calls a Dataset method. NumPy
+functions may delegate to ndarray methods, but dispatch depends on the function.
+Dataset does not implement the general <code class="docutils literal notranslate"><span class="pre">__array_function__</span></code> protocol.</p>
+<p>NumPy ufuncs use a separate protocol; Dataset does not provide general
+ufunc-specific metadata handling, so metadata preservation should not be assumed
+for those operations.</p>
+<p>In particular, <code class="docutils literal notranslate"><span class="pre">numpy.roll</span></code> does not call <code class="docutils literal notranslate"><span class="pre">Dataset.roll</span></code>. Use
+<code class="docutils literal notranslate"><span class="pre">Dataset.roll</span></code> when its metadata-aware behavior is required. Other functions
+without a Dataset-specific implementation, such as <code class="docutils literal notranslate"><span class="pre">numpy.concatenate</span></code> and
+<code class="docutils literal notranslate"><span class="pre">numpy.stack</span></code>, do not apply a Dataset-specific metadata policy.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -708,7 +696,7 @@ metadata.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pydidas.core.Dataset.flatten">
-<span class="sig-name descname"><span class="pre">flatten</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'C'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'F'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'A'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'K'</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'C'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="headerlink" href="#pydidas.core.Dataset.flatten" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">flatten</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">None</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'C'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'F'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'A'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'K'</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'C'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="headerlink" href="#pydidas.core.Dataset.flatten" title="Link to this definition">#</a></dt>
 <dd><p>Clear the metadata when flattening the array.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -814,12 +802,13 @@ For bracket characters, a closing bracket will be added automatically.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pydidas.core.Dataset.get_description_of_point">
-<span class="sig-name descname"><span class="pre">get_description_of_point</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">indices</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pydidas.core.Dataset.get_description_of_point" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">get_description_of_point</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">indices</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">slice</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">slice</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pydidas.core.Dataset.get_description_of_point" title="Link to this definition">#</a></dt>
 <dd><p>Get the metadata description of a single point in the array.</p>
-<p>Index values of “None” will be interpreted as request to skip this axis.</p>
+<p>Index values of “None” or “slice(None)” will be interpreted as
+request to skip this axis.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>indices</strong> (<em>tuple</em><em>[</em><em>int</em><em>] </em><em>| </em><em>list</em><em>[</em><em>int</em><em>]</em>) – The indices for each dimension.</p>
+<dd class="field-odd"><p><strong>indices</strong> (<em>tuple</em><em>[</em><em>int</em><em> | </em><em>None</em><em> | </em><em>slice</em><em>] </em><em>| </em><em>list</em><em>[</em><em>int</em><em> | </em><em>None</em><em> | </em><em>slice</em><em>]</em>) – The indices for each dimension.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>A string description of the selected point.</p>
@@ -942,8 +931,14 @@ dictionary.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="pydidas.core.Dataset.ravel">
+<span class="sig-name descname"><span class="pre">ravel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'C'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'F'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'A'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'K'</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'C'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="headerlink" href="#pydidas.core.Dataset.ravel" title="Link to this definition">#</a></dt>
+<dd><p>Return a flattened array with reset axis metadata.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="pydidas.core.Dataset.repeat">
-<span class="sig-name descname"><span class="pre">repeat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repeats</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axis</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="headerlink" href="#pydidas.core.Dataset.repeat" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">repeat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repeats</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axis</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="headerlink" href="#pydidas.core.Dataset.repeat" title="Link to this definition">#</a></dt>
 <dd><p>Overload the generic repeat method to update the metadata.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -964,13 +959,14 @@ The default is None.</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pydidas.core.Dataset.reshape">
-<span class="sig-name descname"><span class="pre">reshape</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">new_shape</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'C'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'F'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'A'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'K'</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'C'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pydidas.core.Dataset.reshape" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">reshape</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">new_shape</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">None</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'C'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'F'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'A'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'K'</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'C'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">copy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pydidas.core.Dataset.reshape" title="Link to this definition">#</a></dt>
 <dd><p>Overload the generic reshape method to update the metadata.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>new_shape</strong> (<em>int</em><em> | </em><em>tuple</em><em>[</em><em>int</em><em>]</em>) – The new shape of the array.</p></li>
-<li><p><strong>order</strong> (<em>Literal</em><em>[</em><em>'C'</em><em>, </em><em>'F'</em><em>, </em><em>'A'</em><em>, </em><em>'K'</em><em>] </em><em>optional</em>) – The order of the reshaping. The default is ‘C’.</p></li>
+<li><p><strong>order</strong> (<em>None</em><em> | </em><em>Literal</em><em>[</em><em>'C'</em><em>, </em><em>'F'</em><em>, </em><em>'A'</em><em>, </em><em>'K'</em><em>] </em><em>optional</em>) – The order of the reshaping. The default is ‘C’.</p></li>
+<li><p><strong>copy</strong> (<em>bool</em><em>, </em><a class="reference internal" href="parameter.html#pydidas.core.Parameter.optional" title="pydidas.core.Parameter.optional"><em>optional</em></a>) – Whether to return a copy of the array. The default is None.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1238,6 +1234,7 @@ data and not only a view to prevent inconsistent metadata.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pydidas.core.Dataset.metadata"><code class="docutils literal notranslate"><span class="pre">Dataset.metadata</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pydidas.core.Dataset.min"><code class="docutils literal notranslate"><span class="pre">Dataset.min</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pydidas.core.Dataset.property_dict"><code class="docutils literal notranslate"><span class="pre">Dataset.property_dict</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pydidas.core.Dataset.ravel"><code class="docutils literal notranslate"><span class="pre">Dataset.ravel</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pydidas.core.Dataset.repeat"><code class="docutils literal notranslate"><span class="pre">Dataset.repeat</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pydidas.core.Dataset.reshape"><code class="docutils literal notranslate"><span class="pre">Dataset.reshape</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pydidas.core.Dataset.roll"><code class="docutils literal notranslate"><span class="pre">Dataset.roll</span></code></a></li>

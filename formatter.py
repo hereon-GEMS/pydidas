@@ -362,7 +362,11 @@ class CopyrightYearUpdater:
                 for _item in _pool.imap_unordered(self._check_commit_year, _git_files)
             }
         # Update modified files to THIS_YEAR:
-        for _name in self.__repo.git.diff("--name-only").split():
+        _modified_files = set(
+            self.__repo.git.diff("--name-only").split()
+            + self.__repo.git.diff("--cached", "--name-only").split()
+        )
+        for _name in _modified_files:
             _path = self._directory / _name
             if _path.suffix in self.SUFFIX_WHITELIST:
                 _git_timestamps[_path] = self.THIS_YEAR

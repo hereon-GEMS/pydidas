@@ -63,13 +63,16 @@ All modules can be run with the '--all' argument.
 If only a check but no update is desired, use the '--check' argument. Omitting
 the '--check' argument will update files to comply with the formatting
 (for black, isort and copyright).
+Use '--staged' to run checks/formatting only on git-staged files (skips reuse).
 A --silent argument can be used to supress various verbose messages.
 
 Examples
 --------
 1. Check all formatting modules (without updating any files):
     python formatting_checks.py --all --check
-2. Run black and update all files:
+2. Check/format only currently staged files:
+    python formatting_checks.py --staged
+3. Run black and update all files:
     python formatting_checks.py --black
 """
 MODULE_TASK = {
@@ -78,6 +81,7 @@ MODULE_TASK = {
     "reuse": "licensing check",
     "flake8": "style guide checks",
     "black": "re-formatting",
+    "isort": "import sorting",
 }
 MODULE_ARGS = {
     "black": ["."],
@@ -98,6 +102,12 @@ _DIRS_TO_SKIP = [
     ".pytest_cache",
 ]
 _FILES_TO_SKIP = [".coverage"]
+_VERSION_FILES = {
+    Path("src/pydidas/version.py"),
+    Path("pydidas/version.py"),
+    Path("CHANGELOG.rst"),
+    Path("CITATION.cff"),
+}
 
 
 def _timed_print(input_str: str, new_lines: int = 0, verbose: bool = True):
@@ -125,14 +135,46 @@ def _timed_print(input_str: str, new_lines: int = 0, verbose: bool = True):
     print("\n" * new_lines + f"{_time_str}: {input_str}")
 
 
-def run_module(module_name: Literal["black", "flake8", "isort", "reuse"]):
+def get_staged_files(directory: Path | None = None) -> list[Path]:
+    """
+    Get all staged (non-deleted) files in the git repository.
+
+    Parameters
+    ----------
+    directory : Path, optional
+        The repository root directory. If None, uses this script's parent
+        directory. The default is None.
+
+    Returns
+    -------
+    list[Path]
+        List of paths to staged files.
+    """
+    _directory = Path(__file__).parent if directory is None else Path(directory)
+    _repo = git.Repo(_directory)
+    _staged = _repo.git.diff("--cached", "--name-only", "--diff-filter=d").splitlines()
+    return [_directory / _f for _f in _staged if (_directory / _f).is_file()]
+
+
+def run_module(
+    module_name: Literal[
+        "black", "flake8", "isort", "reuse", "ruff-check", "ruff-format"
+    ],
+    staged: bool | None = None,
+    staged_files: list[Path] | None = None,
+):
     """
     Run the given module in subprocess.
 
     Parameters
     ----------
-    module_name : Literal["black", "flake8", "isort", "reuse"]
+    module_name : str
         The name of the module to be run.
+    staged : bool, optional
+        Flag to run only on staged files. If None, checks ``--staged`` in
+        ``sys.argv``. The default is None.
+    staged_files : list[Path], optional
+        Pre-computed list of staged files. The default is None.
     """
     if module_name not in [
         "black",
@@ -143,6 +185,9 @@ def run_module(module_name: Literal["black", "flake8", "isort", "reuse"]):
         "ruff-format",
     ]:
         raise ValueError(f"Module '{module_name}' not supported.")
+    _staged = "--staged" in sys.argv if staged is None else staged
+    if _staged and module_name == "reuse":
+        return
     _check = "--check" in sys.argv and module_name in ["ruff-format", "black", "isort"]
     _check_arg = (
         ["--check"]
@@ -158,10 +203,20 @@ def run_module(module_name: Literal["black", "flake8", "isort", "reuse"]):
         + ("check " if _check else "")
         + f"with {module_name}"
     )
+    if _staged:
+        _files = get_staged_files() if staged_files is None else staged_files
+        _target_args = [
+            str(_f) for _f in _files if _f.suffix.lower() in {".py", ".pyi"}
+        ]
+        if not _target_args:
+            _timed_print(f"No staged Python files, skipping {_job_label}.", new_lines=1)
+            return
+    else:
+        _target_args = MODULE_ARGS[module_name]
     _cmd_module = (
         module_name.split("-") if module_name.startswith("ruff") else [module_name]
     )
-    _cmd = ["python", "-m"] + _cmd_module + MODULE_ARGS[module_name] + _check_arg
+    _cmd = ["python", "-m"] + _cmd_module + _target_args + _check_arg
     try:
         _timed_print(f"Starting {_job_label}...", new_lines=1)
         subprocess.run(_cmd, check=True)
@@ -232,7 +287,7 @@ class CopyrightYearUpdater:
     commit year for files in git version control. For other whitelisted files,
     it checks the modification year.
 
-            Parameters
+    Parameters
     ----------
     directory : Path, optional
         The directory to be checked. If None, this will take the parent directory
@@ -247,6 +302,9 @@ class CopyrightYearUpdater:
             Flag to write status messages. The default is True.
         git_only : bool, optional
             Flag to check for files in git version control only.
+            The default is False.
+        staged : bool, optional
+            Flag to check staged files in git only.
             The default is False.
         autorun : bool, optional
             Flag to automatically start the check on class instantiation.
@@ -270,6 +328,7 @@ class CopyrightYearUpdater:
         self._flags = {
             "check": kwargs.get("check", "--check" in sys.argv),
             "git-only": kwargs.get("git_only", "--git-only" in sys.argv),
+            "staged": kwargs.get("staged", "--staged" in sys.argv),
             "autorun": kwargs.get("autorun", True),
         }
         self._flags["update"] = not self._flags["check"]
@@ -337,10 +396,28 @@ class CopyrightYearUpdater:
         dict[Path, int]
             The filenames and timestamps for all files.
         """
+        if self._flags["staged"]:
+            return self._get_staged_file_timestamps()
         _timestamps = self._get_gitfile_timestamps()
         if not self._flags["git-only"]:
             _timestamps = _timestamps | self._update_unversioned_timestamps(_timestamps)
         return _timestamps
+
+    def _get_staged_file_timestamps(self) -> dict[Path, int]:
+        """
+        Get the timestamps for staged git files.
+
+        Returns
+        -------
+        dict[Path, int]
+            The filenames and timestamps for staged files.
+        """
+        return {
+            _fname: self.THIS_YEAR
+            for _fname in get_staged_files(self._directory)
+            if _fname.suffix.lower() in self.SUFFIX_WHITELIST
+            and _fname.name not in _FILES_TO_SKIP
+        }
 
     def _get_gitfile_timestamps(self) -> dict:
         """
@@ -485,20 +562,44 @@ class CopyrightYearUpdater:
 
 
 if __name__ == "__main__":
-    if "--check" in sys.argv and len(sys.argv) < 3:
+    _action_flags = {
+        "--all",
+        "--black",
+        "--isort",
+        "--flake8",
+        "--ruff",
+        "--ruff-check",
+        "--ruff-format",
+        "--reuse",
+        "--copyright",
+        "--version",
+    }
+    if ("--check" in sys.argv or "--staged" in sys.argv) and not (
+        _action_flags & set(sys.argv[1:])
+    ):
         sys.argv.append("--all")
     if "--help" in sys.argv or len(sys.argv) < 2:
         print(HELP_TEXT)
         sys.exit()
+    _repo_dir = Path(__file__).parent
+    _staged = "--staged" in sys.argv
+    _staged_files = get_staged_files(_repo_dir) if _staged else None
     for _module in ["black", "isort", "flake8"]:
         if f"--{_module}" in sys.argv:
-            run_module(_module)
+            run_module(_module, staged=_staged, staged_files=_staged_files)
     for _module in ["ruff-check", "ruff-format"]:
         if f"--{_module}" in sys.argv or "--all" in sys.argv or "--ruff" in sys.argv:
-            run_module(_module)
-    if "--reuse" in sys.argv or "--all" in sys.argv:
+            run_module(_module, staged=_staged, staged_files=_staged_files)
+    if "--reuse" in sys.argv or "--all" in sys.argv and not _staged:
         run_module("reuse")
     if "--copyright" in sys.argv or "--all" in sys.argv:
         CopyrightYearUpdater()
-    if "--version" in sys.argv or "--all" in sys.argv:
+    if (
+        "--version" in sys.argv
+        or "--all" in sys.argv
+        and (
+            not _staged
+            or any(_f.relative_to(_repo_dir) in _VERSION_FILES for _f in _staged_files)
+        )
+    ):
         check_version_tags()

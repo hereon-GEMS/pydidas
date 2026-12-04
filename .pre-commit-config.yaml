@@ -3,7 +3,7 @@ repos:
     hooks:
       - id: formatting-copyright-checks
         name: Run formatting and copyright checks
-        entry: python formatter.py --all
+        entry: python formatter.py --staged
         language: python
         additional_dependencies:
           - GitPython

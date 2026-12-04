@@ -13,6 +13,9 @@ on:
     branches:
       - "master"
 
+permissions:
+  contents: read
+
 jobs:
   check_if_new_version:
     runs-on: ubuntu-latest
@@ -56,6 +59,8 @@ jobs:
 
   create_tag_on_new_release_version:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     needs: check_if_new_version
     if: needs.check_if_new_version.outputs.is_new_version == 'true'
     steps:
@@ -77,6 +82,8 @@ jobs:
 
   create_release_from_tag:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     needs:
       - check_if_new_version
       - create_tag_on_new_release_version
@@ -102,6 +109,8 @@ jobs:
 
   add_python_wheel_to_release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     needs:
       - check_if_new_version
       - create_release_from_tag
@@ -137,6 +146,8 @@ jobs:
 
   build_documentation_for_release:
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
     needs:
       - check_if_new_version
       - create_release_from_tag
@@ -163,6 +174,7 @@ jobs:
       name: pypi
       url: https://pypi.org/p/pydidas
     permissions:
+      contents: read
       id-token: write
     steps:
       - name: Checkout repository

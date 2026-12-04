@@ -17,6 +17,9 @@ on:
   workflow_dispatch:
 
 
+permissions:
+  contents: read
+
 concurrency:
   group: build-github-pages
   cancel-in-progress: false
@@ -25,6 +28,8 @@ concurrency:
 jobs:
   create_docs:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     outputs:
         publish_gh_pages: ${{ steps.check_gh_pages_publish.outputs.PUBLISH_GH_PAGES }}
     env:

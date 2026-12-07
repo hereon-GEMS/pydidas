@@ -57,6 +57,7 @@ from . import (
 from .core.utils.qt_utilities import IS_QT6
 from .initialize import (
     check_documentation,
+    check_python_version,
     configure_pyFAI,
     initialize_qsetting_values,
 )
@@ -96,6 +97,8 @@ def __getattr__(name: str) -> ModuleType:
 
 
 check_documentation()
+
+check_python_version()
 
 configure_pyFAI()
 

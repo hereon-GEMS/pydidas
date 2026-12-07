@@ -72,7 +72,6 @@ def check_python_version():
         )
 
 
-
 def configure_pyFAI():
     """
     Configure pyFAI to be used with pydidas.

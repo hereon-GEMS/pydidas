@@ -400,9 +400,8 @@ class MainMenu(QtWidgets.QMainWindow, PydidasQsettingsMixin):
                 "\n\nPlease update to a newer version of Python (3.12 to 3.14) "
                 "as soon as possible to ensure continued support and compatibility."
             )
-            _ack = WarningBox(
-                "Support for Python 3.11 will be dropped", _msg
-            )
+            _ack = WarningBox("Support for Python 3.11 will be dropped", _msg)
+
     @QtCore.Slot()
     def check_for_updates(
         self, force_check: bool = False, auto_check: bool = False

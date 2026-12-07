@@ -5,7 +5,6 @@ repos:
         name: Run formatting and copyright checks
         entry: |
           python formatter.py --staged
-          python -c "print('Formatting and copyright checks passed.')"
         language: python
         additional_dependencies:
           - GitPython

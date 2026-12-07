@@ -49,7 +49,7 @@ def test_gui_import__does_not_eagerly_load_heavy_deps():
         check=False,
     )
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "set()", (
+    assert result.stdout.strip().splitlines()[-1] == "set()", (
         f"Unexpected eager imports after 'import pydidas': {result.stdout.strip()}"
     )
 

@@ -1,0 +1,21 @@
+# This file is part of pydidas.
+#
+# Copyright 2026, Helmholtz-Zentrum Hereon
+# SPDX-License-Identifier: CC-BY-4.0
+#
+# This workflow will check the formatting of the newly pushed commits
+# to verify that all files are correctly formatted.
+
+extends: default
+
+rules:
+  document-start: disable
+  truthy:
+    allowed-values: ["true", "false", "on"]
+  line-length:
+    max: 88
+  indentation:
+    spaces: 2
+    indent-sequences: consistent
+  new-line-at-end-of-file: enable
+  new-lines: disable

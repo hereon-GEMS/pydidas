@@ -17,3 +17,4 @@ pytest-qt>=4.5.0
 reuse>=6.2.0
 ruff>=0.16.1
 setuptools>=82.0.1
+yamllint>=1.38.0

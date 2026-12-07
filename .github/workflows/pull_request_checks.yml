@@ -173,10 +173,11 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12", "3.13", "3.14"]
         QT_API: ["pyqt5", "pyside6"]
-        os: ["ubuntu-latest", "windows-latest", "macos-latest"]
+        os: ["ubuntu-latest", "windows-latest"]
         tests: ["", "-m slow", "-m gui"]
         # Only run a single python version (3.13) on Windows and macOS
         # to reduce the number of jobs
+        # disabled macOS because of issues with missing pyOpenCL devices
         exclude:
           - os: windows-latest
             python-version: "3.11"
@@ -184,12 +185,12 @@ jobs:
             python-version: "3.12"
           - os: windows-latest
             python-version: "3.14"
-          - os: macos-latest
-            python-version: "3.11"
-          - os: macos-latest
-            python-version: "3.12"
-          - os: macos-latest
-            python-version: "3.14"
+#          - os: macos-latest
+#            python-version: "3.11"
+#          - os: macos-latest
+#            python-version: "3.12"
+#          - os: macos-latest
+#            python-version: "3.14"
     steps:
       - uses: actions/checkout@v3
       - name: Set up Python ${{ matrix.python-version }}

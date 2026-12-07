@@ -1,6 +1,6 @@
 # This file is part of pydidas.
 #
-# Copyright 2024-2025, Helmholtz-Zentrum Hereon
+# Copyright 2024-2026, Helmholtz-Zentrum Hereon
 # SPDX-License-Identifier: CC-BY-4.0
 #
 # This workflow will check the formatting of the newly pushed commits
@@ -31,143 +31,145 @@ jobs:
     permissions:
       contents: write
     outputs:
-        publish_gh_pages: ${{ steps.check_gh_pages_publish.outputs.PUBLISH_GH_PAGES }}
+      publish_gh_pages: ${{ steps.check_gh_pages_publish.outputs.PUBLISH_GH_PAGES }}
     env:
       CI_COMMIT_MESSAGE: Continuous Integration Build Artifacts
       CI_COMMIT_AUTHOR: Continuous Integration
     steps:
-    - uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
-        ref: ${{ github.ref }}
-    - name: Set PYTHONPATH
-      run: echo "PYTHONPATH=$(pwd)/src:$PYTHONPATH" >> $GITHUB_ENV
-    - name: Echo fetched ref
-      run: |
-        echo "Fetched ref: ${{ github.ref }}"
-    - name: Install system dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y libegl1 libopengl0
-    - name: Set up Python
-      uses: actions/setup-python@v4
-      with:
-        python-version: "3.12"
-    - name: Configure local git
-      run: |
-        echo "COMMIT_EMAIL=$(git log -1 --pretty=format:'%ae')" >> $GITHUB_ENV
-        git config --global user.name "${GITHUB_ACTOR}"
-        git config --global user.email "${{env.COMMIT_EMAIL}}"
-    - name: Install dependencies
-      run: |
-        python -m pip cache purge
-        python -m pip install --upgrade pip
-        python -m pip install -r requirements.txt
-    - name: Fetch stable_version
-      id: fetch_stable_version
-      run: |
-        git fetch origin gh-pages-version-snapshots:gh-pages-version-snapshots
-        git checkout gh-pages-version-snapshots -- stable_version.txt
-        echo "STABLE_VERSION=$(cat stable_version.txt)" >> $GITHUB_OUTPUT
-        rm stable_version.txt
-    # Check if the version was incremented on master branch. If yes, set a flag
-    # to build the docs only without publishing to gh-pages.
-    # Publication will happen for both the dev and the new release version when
-    # the pipeline is triggered by the new tag.
-    - name: Check Github page publishing
-      id: check_gh_pages_publish
-      run: |
-        STABLE_VERSION="${{ steps.fetch_stable_version.outputs.STABLE_VERSION }}"
-        THIS_VERSION=$(grep '^__version__' src/pydidas/version.py | \
-        awk -F'"' '{print $2}')
-        echo "This version: $THIS_VERSION"
-        echo "Stable version: $STABLE_VERSION"
-        echo "The github.ref is: ${{ github.ref }}"
-        if [[ "${{ github.ref }}" == refs/tags/* ]]; then
-          echo "PUBLISH_GH_PAGES=true" >> $GITHUB_OUTPUT
-        elif [[ "${{ github.ref }}" == refs/heads/* && "$STABLE_VERSION" == "$THIS_VERSION" ]]; then
-          echo "PUBLISH_GH_PAGES=true" >> $GITHUB_OUTPUT
-        else
-          echo "PUBLISH_GH_PAGES=false" >> $GITHUB_OUTPUT
-        fi
-    - name: Extract version
-      id: extract_version
-      run: |
-        if [[ ${{ github.ref }} == refs/tags/* ]]; then
-          echo "THIS_VERSION=$(grep '^__version__' src/pydidas/version.py | \
-          awk -F'"' '{print $2}')" >> $GITHUB_OUTPUT
-        else
-          echo "THIS_VERSION=dev" >> $GITHUB_OUTPUT
-        fi
-    - name: Display version
-      run: |
-        echo "Version: ${{ steps.extract_version.outputs.THIS_VERSION }}"
-    - name: Verify tagged version has a new version tag
-      id: check_version_tag
-      if: ${{ startsWith(github.ref, 'refs/tags/') }}
-      run: |
-        STABLE_VERSION="${{ steps.fetch_stable_version.outputs.STABLE_VERSION }}"
-        THIS_VERSION="${{ steps.extract_version.outputs.THIS_VERSION }}"
-        if [[ "$STABLE_VERSION" == "$THIS_VERSION" ]]; then
-          echo "The pydidas.version for the new git tag is the same as the stable \
-          version. Please update the version in pydidas" >> $GITHUB_STEP_SUMMARY
-          exit 1
-        fi
-    - name: Update stable_version.txt if required
-      run: |
-        if [[ ${{ github.ref }} == refs/tags/* ]]; then
-          echo "${{ steps.extract_version.outputs.THIS_VERSION }}" > stable_version.txt
-        else
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref }}
+      - name: Set PYTHONPATH
+        run: echo "PYTHONPATH=$(pwd)/src:$PYTHONPATH" >> $GITHUB_ENV
+      - name: Echo fetched ref
+        run: |
+          echo "Fetched ref: ${{ github.ref }}"
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libopengl0
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.12"
+      - name: Configure local git
+        run: |
+          echo "COMMIT_EMAIL=$(git log -1 --pretty=format:'%ae')" >> $GITHUB_ENV
+          git config --global user.name "${GITHUB_ACTOR}"
+          git config --global user.email "${{env.COMMIT_EMAIL}}"
+      - name: Install dependencies
+        run: |
+          python -m pip cache purge
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Fetch stable_version
+        id: fetch_stable_version
+        run: |
           git fetch origin gh-pages-version-snapshots:gh-pages-version-snapshots
           git checkout gh-pages-version-snapshots -- stable_version.txt
-        fi
-    - name: Sphinx build
-      run: |
-        export QT_QPA_PLATFORM=offscreen
-        THIS_VERSION="${{ steps.extract_version.outputs.THIS_VERSION }}"
-        sphinx-build src/pydidas/docs/src versions/$THIS_VERSION
-    - name: Create temporary branch for gh-pages-output
-      run: |
-        git checkout -b __temp-gh-pages
-        git add versions/${{ steps.extract_version.outputs.THIS_VERSION }}
-        git add stable_version.txt
-        git commit -m "Add temporary gh-pages."
-    - name: Merge latest version into gh-pages-versions-snapshot
-      run: |
-        THIS_VERSION="${{ steps.extract_version.outputs.THIS_VERSION }}"
-        git checkout gh-pages-version-snapshots
-        git checkout __temp-gh-pages -- versions/$THIS_VERSION
-        git checkout __temp-gh-pages -- stable_version.txt
-        git add versions/${{ steps.extract_version.outputs.THIS_VERSION }}
-        git add stable_version.txt
-        git commit -m "Add gh-pages for version $THIS_VERSION"
-        git push origin gh-pages-version-snapshots
-    - name: Update pydata version switcher
-      if: ${{ startsWith(github.ref, 'refs/tags/') }}
-      run: |
-        python update_pydata_version_switcher.py --new-version
-        git add pydata_version_switcher.json
-        git commit -m "Added version ${{ steps.extract_version.outputs.THIS_VERSION }} \
-        to pydata_version_switcher.json"
-        git push origin gh-pages-version-snapshots
-    - name: Remove temporary branch
-      run: |
-        git branch -D __temp-gh-pages
-    - name: Copy full docs into _site folder
-      run: |
-        mkdir -p _site
-        cp -r versions _site/versions
-        export STABLE_VER=$(cat stable_version.txt)
-        cp -r versions/${STABLE_VER}/* _site/
-    - name: Set permissions
-      run: |
-        chmod -c -R +rX "versions/" | while read line; do
-          echo "::warning title=Invalid file permissions automatically fixed::$line"
-        done
-    - name: Upload Pages artifact
-      uses: actions/upload-pages-artifact@v3
-      with:
-        path: _site/
+          echo "STABLE_VERSION=$(cat stable_version.txt)" >> $GITHUB_OUTPUT
+          rm stable_version.txt
+      # Check if the version was incremented on master branch. If yes, set a flag
+      # to build the docs only without publishing to gh-pages.
+      # Publication will happen for both the dev and the new release version when
+      # the pipeline is triggered by the new tag.
+      - name: Check Github page publishing
+        id: check_gh_pages_publish
+        run: |
+          STABLE_VERSION="${{ steps.fetch_stable_version.outputs.STABLE_VERSION }}"
+          THIS_VERSION=$(grep '^__version__' src/pydidas/version.py | \
+          awk -F'"' '{print $2}')
+          echo "This version: $THIS_VERSION"
+          echo "Stable version: $STABLE_VERSION"
+          echo "The github.ref is: ${{ github.ref }}"
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            echo "PUBLISH_GH_PAGES=true" >> $GITHUB_OUTPUT
+          elif [[ "${{ github.ref }}" == refs/heads/* && \
+                  "$STABLE_VERSION" == "$THIS_VERSION" ]]; then
+            echo "PUBLISH_GH_PAGES=true" >> $GITHUB_OUTPUT
+          else
+            echo "PUBLISH_GH_PAGES=false" >> $GITHUB_OUTPUT
+          fi
+      - name: Extract version
+        id: extract_version
+        run: |
+          if [[ ${{ github.ref }} == refs/tags/* ]]; then
+            echo "THIS_VERSION=$(grep '^__version__' src/pydidas/version.py | \
+            awk -F'"' '{print $2}')" >> $GITHUB_OUTPUT
+          else
+            echo "THIS_VERSION=dev" >> $GITHUB_OUTPUT
+          fi
+      - name: Display version
+        run: |
+          echo "Version: ${{ steps.extract_version.outputs.THIS_VERSION }}"
+      - name: Verify tagged version has a new version tag
+        id: check_version_tag
+        if: ${{ startsWith(github.ref, 'refs/tags/') }}
+        run: |
+          STABLE_VERSION="${{ steps.fetch_stable_version.outputs.STABLE_VERSION }}"
+          THIS_VERSION="${{ steps.extract_version.outputs.THIS_VERSION }}"
+          if [[ "$STABLE_VERSION" == "$THIS_VERSION" ]]; then
+            echo "The pydidas.version for the new git tag is the same as the stable \
+            version. Please update the version in pydidas" >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
+      - name: Update stable_version.txt if required
+        run: |
+          if [[ ${{ github.ref }} == refs/tags/* ]]; then
+            THIS_VERSION="${{ steps.extract_version.outputs.THIS_VERSION }}"
+            echo "$THIS_VERSION" > stable_version.txt
+          else
+            git fetch origin gh-pages-version-snapshots:gh-pages-version-snapshots
+            git checkout gh-pages-version-snapshots -- stable_version.txt
+          fi
+      - name: Sphinx build
+        run: |
+          export QT_QPA_PLATFORM=offscreen
+          THIS_VERSION="${{ steps.extract_version.outputs.THIS_VERSION }}"
+          sphinx-build src/pydidas/docs/src versions/$THIS_VERSION
+      - name: Create temporary branch for gh-pages-output
+        run: |
+          git checkout -b __temp-gh-pages
+          git add versions/${{ steps.extract_version.outputs.THIS_VERSION }}
+          git add stable_version.txt
+          git commit -m "Add temporary gh-pages."
+      - name: Merge latest version into gh-pages-versions-snapshot
+        run: |
+          THIS_VERSION="${{ steps.extract_version.outputs.THIS_VERSION }}"
+          git checkout gh-pages-version-snapshots
+          git checkout __temp-gh-pages -- versions/$THIS_VERSION
+          git checkout __temp-gh-pages -- stable_version.txt
+          git add versions/${{ steps.extract_version.outputs.THIS_VERSION }}
+          git add stable_version.txt
+          git commit -m "Add gh-pages for version $THIS_VERSION"
+          git push origin gh-pages-version-snapshots
+      - name: Update pydata version switcher
+        if: ${{ startsWith(github.ref, 'refs/tags/') }}
+        run: |
+          python update_pydata_version_switcher.py --new-version
+          git add pydata_version_switcher.json
+          THIS_VERSION="${{ steps.extract_version.outputs.THIS_VERSION }}"
+          git commit -m "Added version $THIS_VERSION to pydata_version_switcher.json"
+          git push origin gh-pages-version-snapshots
+      - name: Remove temporary branch
+        run: |
+          git branch -D __temp-gh-pages
+      - name: Copy full docs into _site folder
+        run: |
+          mkdir -p _site
+          cp -r versions _site/versions
+          export STABLE_VER=$(cat stable_version.txt)
+          cp -r versions/${STABLE_VER}/* _site/
+      - name: Set permissions
+        run: |
+          chmod -c -R +rX "versions/" | while read line; do
+            echo "::warning title=Invalid file permissions automatically fixed::$line"
+          done
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site/
 
   deploy_docs:
     needs: create_docs
@@ -180,6 +182,6 @@ jobs:
       url: _site
     runs-on: ubuntu-latest
     steps:
-    - name: Deploy to Github Pages
-      id: deployment
-      uses: actions/deploy-pages@v4
+      - name: Deploy to Github Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

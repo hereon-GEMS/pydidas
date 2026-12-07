@@ -20,42 +20,45 @@ jobs:
   check_if_new_version:
     runs-on: ubuntu-latest
     outputs:
-        is_new_version: ${{ steps.check_tag.outputs.is_new_version }}
-        version_number: ${{ steps.store_version_number.outputs.version_number }}
+      is_new_version: ${{ steps.check_tag.outputs.is_new_version }}
+      version_number: ${{ steps.store_version_number.outputs.version_number }}
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
-        ref: ${{ github.ref }}
-    - name: Extract version
-      id: extract_version
-      run: |
-        echo "CODE_VERSION=$(grep "__version__ = " "src/pydidas/version.py" | awk -F'=' '{print $2}' | tr -d '[:space:]"')" >> $GITHUB_ENV
-        mkdir results
-    - name: Check if tag exists
-      id: check_tag
-      run: |
-        echo "Current code version: ${{ env.CODE_VERSION }}"
-        if git rev-parse "refs/tags/v${{ env.CODE_VERSION }}" >/dev/null 2>&1; then
-          echo "This version already exists as a tag."
-          echo "is_new_version=false" >> $GITHUB_OUTPUT
-        else
-          echo "This version tag is new."
-          echo "is_new_version=true" >> $GITHUB_OUTPUT
-        fi
-    - name: Store new code version
-      id: store_version_number
-      run: |
-        echo "version_number=${{ env.CODE_VERSION}}" >> $GITHUB_OUTPUT
-    - name: Verify stored information
-      run: |
-        echo "is_new_version: ${{ steps.check_tag.outputs.is_new_version }}"
-        echo "version_number: ${{ steps.store_version_number.outputs.version_number }}"
-        if [ "${{ env.CODE_VERSION }}" == 'v']; then
-          echo "The code version could not be extracted."
-          exit 1
-        fi
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref }}
+      - name: Extract version
+        id: extract_version
+        run: |
+          VERSION=$(grep "__version__ = " "src/pydidas/version.py" \
+            | awk -F'=' '{print $2}' | tr -d '[:space:]"')
+          echo "CODE_VERSION=$VERSION" >> $GITHUB_ENV
+          mkdir results
+      - name: Check if tag exists
+        id: check_tag
+        run: |
+          echo "Current code version: ${{ env.CODE_VERSION }}"
+          if git rev-parse "refs/tags/v${{ env.CODE_VERSION }}" >/dev/null 2>&1; then
+            echo "This version already exists as a tag."
+            echo "is_new_version=false" >> $GITHUB_OUTPUT
+          else
+            echo "This version tag is new."
+            echo "is_new_version=true" >> $GITHUB_OUTPUT
+          fi
+      - name: Store new code version
+        id: store_version_number
+        run: |
+          echo "version_number=${{ env.CODE_VERSION}}" >> $GITHUB_OUTPUT
+      - name: Verify stored information
+        run: |
+          echo "is_new_version: ${{ steps.check_tag.outputs.is_new_version }}"
+          VERSION_NUMBER="${{ steps.store_version_number.outputs.version_number }}"
+          echo "version_number: $VERSION_NUMBER"
+          if [ "${{ env.CODE_VERSION }}" == 'v' ]; then
+            echo "The code version could not be extracted."
+            exit 1
+          fi
 
   create_tag_on_new_release_version:
     runs-on: ubuntu-latest
@@ -64,21 +67,22 @@ jobs:
     needs: check_if_new_version
     if: needs.check_if_new_version.outputs.is_new_version == 'true'
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
-        ref: ${{ github.ref }}
-    - name: Configure local git
-      run: |
-        echo "COMMIT_EMAIL=$(git log -1 --pretty=format:'%ae')" >> $GITHUB_ENV
-        git config --global user.name "${GITHUB_ACTOR}"
-        git config --global user.email "${{env.COMMIT_EMAIL}}"
-    - name: Create and push new tag
-      run: |
-        git tag -a "v${{ needs.check_if_new_version.outputs.version_number }}" \
-          -m "Release version v${{ needs.check_if_new_version.outputs.version_number }}"
-        git push origin "v${{ needs.check_if_new_version.outputs.version_number }}"
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref }}
+      - name: Configure local git
+        run: |
+          echo "COMMIT_EMAIL=$(git log -1 --pretty=format:'%ae')" >> $GITHUB_ENV
+          git config --global user.name "${GITHUB_ACTOR}"
+          git config --global user.email "${{env.COMMIT_EMAIL}}"
+      - name: Create and push new tag
+        run: |
+          version="${{ needs.check_if_new_version.outputs.version_number }}"
+          git tag -a "v$version" \
+            -m "Release version v$version"
+          git push origin "v$version"
 
   create_release_from_tag:
     runs-on: ubuntu-latest
@@ -89,23 +93,23 @@ jobs:
       - create_tag_on_new_release_version
     if: needs.check_if_new_version.outputs.is_new_version == 'true'
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
-        ref: ${{ github.ref }}
-    - name: Create Release
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        tag: "v${{ needs.check_if_new_version.outputs.version_number }}"
-      id: create_release
-      run: |
-        echo "Creating release for tag ${{ env.tag }}"
-        echo "Version: v${{ needs.check_if_new_version.outputs.version_number }}"
-        gh release create "$tag" \
-          --repo="$GITHUB_REPOSITORY" \
-          --title="Version ${tag#v}" \
-          --notes "Please find the release notes in the CHANGELOG.md file." 
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref }}
+      - name: Create Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          tag: "v${{ needs.check_if_new_version.outputs.version_number }}"
+        id: create_release
+        run: |
+          echo "Creating release for tag ${{ env.tag }}"
+          echo "Version: v${{ needs.check_if_new_version.outputs.version_number }}"
+          gh release create "$tag" \
+            --repo="$GITHUB_REPOSITORY" \
+            --title="Version ${tag#v}" \
+            --notes "Please find the release notes in the CHANGELOG.md file."
 
   add_python_wheel_to_release:
     runs-on: ubuntu-latest
@@ -153,16 +157,17 @@ jobs:
       - create_release_from_tag
     if: needs.check_if_new_version.outputs.is_new_version == 'true'
     steps:
-    - name: Trigger build_full_gh_pages workflow
-      uses: actions/github-script@v6
-      with:
-        script: |
-          await github.rest.actions.createWorkflowDispatch({
-            owner: context.repo.owner,
-            repo: context.repo.repo,
-            workflow_id: 'build_full_gh_pages.yml',
-            ref: "refs/tags/v${{ needs.check_if_new_version.outputs.version_number }}",
-          });
+      - name: Trigger build_full_gh_pages workflow
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const version = "${{ needs.check_if_new_version.outputs.version_number }}";
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'build_full_gh_pages.yml',
+              ref: `refs/tags/v${version}`,
+            });
 
   publish_to_pypi:
     runs-on: ubuntu-latest

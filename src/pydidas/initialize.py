@@ -56,6 +56,22 @@ def check_documentation():
         sphinx_html.run_sphinx_html_build()
 
 
+def check_python_version():
+    """Check if the current Python version is 3.11 and show a warning if so."""
+    if sys.version_info[:2] == (3, 11):
+        print(
+            "==================================================\n"
+            "Warning: You are using Python 3.11.\n"
+            "--------------------------------------------------\n"
+            "Python 3.11 nears its end of life and pydidas will\n"
+            "drop support for Python 3.11 in the near future.\n\n"
+            "Please update to a newer version of Python\n"
+            "(Python 3.12 to Python 3.14) as soon as possible to\n"
+            "ensure continued support and compatibility.\n"
+            "==================================================\n"
+        )
+
+
 def configure_pyFAI():
     """
     Configure pyFAI to be used with pydidas.

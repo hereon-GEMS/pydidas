@@ -78,7 +78,7 @@ Programmatic changes
   names for consistency.
 - Implement new ``weak_partial`` method to allow unreferenced widgets to be
   released faster.
-
+- Updated pinned dependencies to fix security issues.
 
 Bugfixes
 --------

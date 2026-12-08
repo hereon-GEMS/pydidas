@@ -3,10 +3,12 @@ repos:
     hooks:
       - id: formatting-copyright-checks
         name: Run formatting and copyright checks
-        entry: python formatter.py --staged
+        entry: |
+          python formatter.py --staged
         language: python
         additional_dependencies:
           - GitPython
           - ruff
           - reuse
+          - yamllint
         pass_filenames: false

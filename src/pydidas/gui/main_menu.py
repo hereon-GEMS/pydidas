@@ -53,7 +53,7 @@ from pydidas.widgets.base_reimplementations import (
     PydidasFrameStack,
     PydidasStatusWidget,
 )
-from pydidas.widgets.dialogs import AcknowledgeBox, QuestionBox
+from pydidas.widgets.dialogs import AcknowledgeBox, QuestionBox, WarningBox
 from pydidas.widgets.windows import (
     AboutWindow,
     ExportEigerPixelmaskWindow,
@@ -389,6 +389,18 @@ class MainMenu(QtWidgets.QMainWindow, PydidasQsettingsMixin):
             f"{_key} the 'logging and information' status widget."
         )
         self._actions["toggle_logging_dockable"].setIcon(get_pyqt_icon_from_str(_icon))
+
+    def check_for_python_311(self) -> None:
+        """Check if the current Python version is 3.11 and show a warning if so."""
+        if sys.version_info[:2] == (3, 11):
+            _msg = (
+                "You are using Python 3.11, which nears its end of life. "
+                "Pydidas will drop support for Python 3.11 in the near future "
+                "(no later than summer 2027, possibly sooner)."
+                "\n\nPlease update to a newer version of Python (3.12 to 3.14) "
+                "as soon as possible to ensure continued support and compatibility."
+            )
+            _ack = WarningBox("Support for Python 3.11 will be dropped", _msg)
 
     @QtCore.Slot()
     def check_for_updates(

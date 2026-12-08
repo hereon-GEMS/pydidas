@@ -15,8 +15,8 @@ requests>=2.33.1
 # Linux, Windows and macOS all have different versions of PyQt5,
 # so there cannot be a specific version of PyQt5 in requirements.txt.
 PyQt5>=5.15.2,<5.16.0
-# Older linux glibc versions Pyside6==6.9.3 and support for older versions
-# was dropped in Pyside6>6.10.0
+# Older linux glibc versions require Pyside6==6.9.3 and support
+# for older versions was dropped in Pyside6>6.10.0
 PySide6>=6.9.3,<6.12.0
 build>=1.4.0
 siphash24>=1.6

@@ -111,6 +111,7 @@ def start_pydidas_gui(
             _ = PydidasExceptionMessageBox(
                 text=str(exc), title="Errors occurred during GUI state restoration"
             ).exec_()
+        _gui.check_for_python_311()
         _gui.check_for_updates(auto_check=True)
         _gui.setWindowIcon(icons.pydidas_icon_with_bg())
         _gui.raise_()

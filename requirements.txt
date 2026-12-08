@@ -22,7 +22,7 @@ beautifulsoup4==4.14.3
     # via pydata-sphinx-theme
 build==1.4.0
     # via root-pip-compile-cross-platform
-certifi==2026.1.4
+certifi==2026.10.18
     # via requests
 cffi==2.1.1 ; implementation_name == 'pypy'
     # via pyzmq
@@ -52,7 +52,7 @@ fabio==2025.10.0
     # via
     #   pyfai
     #   silx
-filelock==3.32.2
+filelock==4.2.1
     # via silx
 flexcache==0.3
     # via pint
@@ -106,7 +106,7 @@ lazy-loader==0.4
     # via scikit-image
 lxml==6.1.0
     # via fabio
-mako==1.4.1
+mako==1.4.2
     # via silx
 markupsafe==3.0.3
     # via
@@ -158,7 +158,7 @@ parso==0.8.7
     # via jedi
 pexpect==4.9.0 ; sys_platform != 'emscripten' and sys_platform != 'win32'
     # via ipython
-pillow==12.3.0
+pillow==13.0.0
     # via
     #   fabio
     #   imageio
@@ -285,7 +285,7 @@ six==1.17.0
     # via python-dateutil
 snowballstemmer==3.0.1
     # via sphinx
-soupsieve==2.9.1
+soupsieve==4.0.0
     # via beautifulsoup4
 sphinx==9.0.4
     # via
@@ -313,7 +313,7 @@ stack-data==0.6.3
     # via ipython
 tifffile==2026.1.14
     # via scikit-image
-tornado==6.5.8
+tornado==6.6.1
     # via
     #   ipykernel
     #   jupyter-client
@@ -341,7 +341,7 @@ typing-extensions==4.15.0
     #   typing-inspection
 typing-inspection==0.4.2
     # via pydantic
-urllib3==2.7.0
+urllib3==2.8.0
     # via requests
 wcwidth==0.8.2
     # via prompt-toolkit

@@ -82,6 +82,7 @@ MODULE_TASK = {
     "flake8": "style guide checks",
     "black": "re-formatting",
     "isort": "import sorting",
+    "yamllint": "YAML formatting",
 }
 MODULE_ARGS = {
     "black": ["."],
@@ -90,6 +91,7 @@ MODULE_ARGS = {
     "ruff-check": [],
     "ruff-format": [],
     "reuse": ["--root", ".", "lint"],
+    "yamllint": ["."],
 }
 _DIRS_TO_SKIP = [
     ".git",
@@ -183,6 +185,7 @@ def run_module(
         "reuse",
         "ruff-check",
         "ruff-format",
+        "yamllint",
     ]:
         raise ValueError(f"Module '{module_name}' not supported.")
     _staged = "--staged" in sys.argv if staged is None else staged
@@ -587,7 +590,7 @@ if __name__ == "__main__":
     for _module in ["black", "isort", "flake8"]:
         if f"--{_module}" in sys.argv:
             run_module(_module, staged=_staged, staged_files=_staged_files)
-    for _module in ["ruff-check", "ruff-format"]:
+    for _module in ["ruff-check", "ruff-format", "yamllint"]:
         if f"--{_module}" in sys.argv or "--all" in sys.argv or "--ruff" in sys.argv:
             run_module(_module, staged=_staged, staged_files=_staged_files)
     if "--reuse" in sys.argv or "--all" in sys.argv and not _staged:

@@ -108,9 +108,11 @@ def nxs_create_recursive_groups(
     h5py.Group
         The final group object which is accessed by the given group_name.
     """
-    __keys = group_name.removeprefix("/").split("/")
-    _groups = [("/".join(__keys[:_i]), __keys[_i]) for _i in range(len(__keys))]
-    _, __root_entry = _groups.pop(0)
+    _keys = group_name.strip("/").split("/")
+    _base_path = "" if group_name.startswith("/") else root.name.rstrip("/")
+    _ancestor_paths = [
+        "/".join([_base_path, *_keys[:_i]]) or "/" for _i in range(len(_keys))
+    ]
     if group_name in root:
         _group = root[group_name]
         if _group.attrs.get("NX_class", "") != group_type:
@@ -122,19 +124,20 @@ def nxs_create_recursive_groups(
         for key, value in attributes.items():
             _group.attrs[key] = value
     else:
+        if isinstance(root, h5py.File) and len(_keys) > 1:
+            nxs_write_root_metadata(root)
         _group = root.create_group(group_name)
         _group.attrs["NX_class"] = group_type
         for key, value in attributes.items():
             _group.attrs[key] = value
-        for _intermediate_group_key, _key in _groups:
-            _temp_group = root[_intermediate_group_key]
+        for _ancestor_path in _ancestor_paths[1:]:
+            _temp_group = root.file[_ancestor_path]
             _nx_key = _temp_group.attrs.get("NX_class")
             if _nx_key is None:
                 _temp_group.attrs["NX_class"] = "NXentry"
     if is_default:
-        root.attrs["default"] = __root_entry
-        for _intermediate_group_key, _key in _groups:
-            root[_intermediate_group_key].attrs["default"] = _key
+        for _parent_path, _key in zip(_ancestor_paths, _keys):
+            root.file[_parent_path].attrs["default"] = _key
     return _group
 
 
@@ -295,7 +298,7 @@ def nxs_write_nxdata(
             axis=_dim,
         )
     if is_default:
-        nxs_recursive_update_default_attr(parent, _data_group_name)
+        nxs_recursive_update_default_attr(parent, _data_group.name)
     return _data_group
 
 
@@ -382,8 +385,8 @@ def nxs_export_context(
     key : str
         The key where the context object will be stored in the HDF5 file.
     """
-    _entry = key.removeprefix("/").split("/")[0]
-    nxs_write_root_metadata(h5file, default=_entry)
+    _entry = key.strip("/").split("/")[0]
+    nxs_write_root_metadata(h5file)
     nxs_create_nxentry(h5file, entry=_entry)
     _group = nxs_create_recursive_groups(h5file, key, group_type="NXparameters")
     for _key, _param in context_object.params.items():

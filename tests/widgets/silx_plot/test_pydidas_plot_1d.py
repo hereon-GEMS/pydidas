@@ -64,6 +64,14 @@ def test__text_numpy_array_raises(plot1d):
 
 ### This test was written by an AI tool
 @pytest.mark.gui
+@pytest.mark.parametrize("values", [["a", "b", "c"], [b"a", b"b", b"c"]])
+def test__variable_length_text_object_array_raises(plot1d, values):
+    with pytest.raises(UserConfigError):
+        plot1d.plot_data(np.array(values, dtype=object))
+
+
+### This test was written by an AI tool
+@pytest.mark.gui
 def test__numeric_data_still_plots(plot1d):
     plot1d.plot_pydidas_dataset(Dataset(np.arange(4.0)))
     assert len(plot1d.getAllCurves()) == 1

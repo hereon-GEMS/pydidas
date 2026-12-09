@@ -150,6 +150,9 @@ def check_data_is_numeric(data: Dataset | np.ndarray) -> None:
     """
     Check that the data is numeric and not string or bytes data.
 
+    Variable-length strings are stored as object arrays, so for object
+    dtypes the first element is inspected.
+
     Parameters
     ----------
     data : Dataset or np.ndarray
@@ -158,9 +161,14 @@ def check_data_is_numeric(data: Dataset | np.ndarray) -> None:
     Raises
     ------
     UserConfigError
-        If the data has a string or bytes dtype.
+        If the data holds string or bytes values.
     """
-    if data.dtype.kind in "SU":
+    _is_text = data.dtype.kind in "SU" or (
+        data.dtype.kind == "O"
+        and data.size > 0
+        and isinstance(data.flat[0], (str, bytes))
+    )
+    if _is_text:
         raise UserConfigError(
             "The selected view cannot display string data. Please select a "
             "different view, e.g. the table view, or select numeric data."

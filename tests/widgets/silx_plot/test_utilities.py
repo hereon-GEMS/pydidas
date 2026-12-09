@@ -103,6 +103,24 @@ def test_check_data_is_numeric__dataset_with_strings():
         check_data_is_numeric(_data)
 
 
+### This test was written by an AI tool
+@pytest.mark.parametrize("values", [["a", "bb"], [b"a", b"bb"]])
+def test_check_data_is_numeric__object_array_with_strings(values):
+    _data = np.array(values, dtype=object)
+    with pytest.raises(UserConfigError):
+        check_data_is_numeric(_data)
+
+
+### This test was written by an AI tool
+def test_check_data_is_numeric__empty_object_array():
+    assert check_data_is_numeric(np.array([], dtype=object)) is None
+
+
+### This test was written by an AI tool
+def test_check_data_is_numeric__object_array_with_numbers():
+    assert check_data_is_numeric(np.array([1.0, 2.0], dtype=object)) is None
+
+
 @pytest.mark.parametrize("target_dim", [1, 2, 3])
 def test_check_data_dimensions__equal_target_dim(target_dim):
     _data = np.zeros((4,) * target_dim)

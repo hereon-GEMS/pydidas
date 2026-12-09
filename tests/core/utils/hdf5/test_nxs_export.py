@@ -132,6 +132,46 @@ def test_nxs_create_recursive_groups__no_attributes(hdf5_file):
     assert _group.attrs["NX_class"] == _group_type
 
 
+### This test was written by an AI tool
+@pytest.mark.parametrize("group_name", ["entry/data/", "/entry/data/", "/entry/data"])
+@pytest.mark.parametrize("is_default", [True, False])
+def test_nxs_create_recursive_groups__slashes(hdf5_file, group_name, is_default):
+    _group = nxs_create_recursive_groups(
+        hdf5_file, group_name, "NXdata", is_default=is_default
+    )
+    assert _group.name == "/entry/data"
+    assert hdf5_file["entry"].attrs["NX_class"] == "NXentry"
+    assert _group.attrs["NX_class"] == "NXdata"
+    assert hdf5_file.attrs.get("default") == ("entry" if is_default else None)
+    assert hdf5_file["entry"].attrs.get("default") == ("data" if is_default else None)
+    assert list(hdf5_file.keys()) == ["entry"]
+    assert list(hdf5_file["entry"].keys()) == ["data"]
+
+
+### This test was written by an AI tool
+def test_nxs_create_recursive_groups__absolute_path_in_group(hdf5_file):
+    _entry = nxs_create_recursive_groups(hdf5_file, "entry", "NXentry")
+    _group = nxs_create_recursive_groups(
+        _entry, "/entry/data/child", "NXdata", is_default=True
+    )
+    assert _group.name == "/entry/data/child"
+    assert hdf5_file["entry/data"].attrs["NX_class"] == "NXentry"
+    assert hdf5_file.attrs.get("default") == "entry"
+    assert hdf5_file["entry"].attrs.get("default") == "data"
+
+
+### This test was written by an AI tool
+def test_nxs_create_recursive_groups__relative_path_in_group(hdf5_file):
+    _entry = nxs_create_recursive_groups(hdf5_file, "entry", "NXentry")
+    _group = nxs_create_recursive_groups(
+        _entry, "data/child", "NXdata", is_default=True
+    )
+    assert _group.name == "/entry/data/child"
+    assert hdf5_file["entry/data"].attrs["NX_class"] == "NXentry"
+    assert hdf5_file.attrs.get("default") is None
+    assert _entry.attrs.get("default") == "data"
+
+
 def test_nxs_create_recursive_groups__w_existing_group(hdf5_file):
     _group_name = "entry/test/group/name"
     _group_type = "NXentry"
@@ -263,6 +303,18 @@ def test_nxs_write_nxdata__w_nested_location(hdf5_file, is_default):
         assert hdf5_file["entry2/test/nested"].attrs.get("default") is None
     for key, value in attributes.items():
         assert _group.attrs[key] == value
+
+
+### This test was written by an AI tool
+def test_nxs_write_nxdata__w_group_parent_and_shared_name_prefix(hdf5_file):
+    _parent = hdf5_file.create_group("entry")
+    _group = nxs_write_nxdata(
+        _parent, "entry2/data/signal", np.random.random((4, 4)), is_default=True
+    )
+    assert _group.name == "/entry/entry2/data"
+    assert _parent.attrs["default"] == "entry2"
+    assert _parent["entry2"].attrs["default"] == "data"
+    assert hdf5_file.attrs.get("default") is None
 
 
 def test_nxs_write_nxdata__w_axes(hdf5_file):

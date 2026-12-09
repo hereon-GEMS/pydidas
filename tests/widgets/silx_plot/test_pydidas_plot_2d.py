@@ -62,6 +62,16 @@ def test_plot2d__text_numpy_array_raises(plot2d):
 
 ### This test was written by an AI tool
 @pytest.mark.gui
+@pytest.mark.parametrize("values", [["a", "bb"], [b"a", b"bb"]])
+def test_plot2d__variable_length_text_object_array_raises(plot2d, values):
+    _data = np.empty((2, 2), dtype=object)
+    _data.flat[:] = values * 2
+    with pytest.raises(UserConfigError):
+        plot2d.addImage(_data)
+
+
+### This test was written by an AI tool
+@pytest.mark.gui
 def test_plot2d__numeric_data_still_plots(plot2d):
     plot2d.addImage(Dataset(np.arange(6.0).reshape(2, 3)))
     assert plot2d.getImage() is not None

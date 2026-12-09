@@ -158,6 +158,8 @@ Bugfixes
   parameter restoration.
 - Fixed an issue in the DataViewer which raised an exception when trying
   to display data with string values as curve or image.
+- Fixed an issue in NeXus export which did not set the default attribute
+  correctly.
 
 
 v26.05.19

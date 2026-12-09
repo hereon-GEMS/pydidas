@@ -29,6 +29,7 @@ __all__ = [
     "nxs_create_nxentry",
     "nxs_create_recursive_groups",
     "nxs_export_context",
+    "nxs_export_python_config",
     "nxs_param_config_for_dset",
     "nxs_recursive_update_default_attr",
     "nxs_update_nxroot_timestamp",
@@ -37,13 +38,17 @@ __all__ = [
     "nxs_write_root_metadata",
 ]
 
+import platform
+import sys
 from collections.abc import Sequence
+from importlib.metadata import distributions
 from numbers import Number
 from pathlib import Path
 from typing import Any
 
 import h5py
 import numpy as np
+import qtpy
 
 from pydidas.core.dataset import Dataset
 from pydidas.core.exceptions import UserConfigError
@@ -71,9 +76,10 @@ def _name_with_leading_slash(name: str) -> str:
 
 
 def nxs_create_recursive_groups(
-    parent: h5py.File | h5py.Group,
+    root: h5py.File | h5py.Group,
     group_name: str,
     group_type: str = "NXdata",
+    is_default: bool = False,
     **attributes: Any,
 ) -> h5py.Group:
     """
@@ -85,12 +91,15 @@ def nxs_create_recursive_groups(
 
     Parameters
     ----------
-    parent: h5py.File or h5py.Group
-        The parent group or file object.
+    root: h5py.File or h5py.Group
+        The root group or file object.
     group_name : str
         The name of the group to be created.
     group_type : str
         The type of the last group. The default is "NXdata".
+    is_default : bool
+        If True, the created group will be set as the default entry in
+        the parent group. The default is False.
     **attributes : Any
         The attributes to be set for the last group.
 
@@ -99,8 +108,11 @@ def nxs_create_recursive_groups(
     h5py.Group
         The final group object which is accessed by the given group_name.
     """
-    if group_name in parent:
-        _group = parent[group_name]
+    __keys = group_name.removeprefix("/").split("/")
+    _groups = [("/".join(__keys[:_i]), __keys[_i]) for _i in range(len(__keys))]
+    _, __root_entry = _groups.pop(0)
+    if group_name in root:
+        _group = root[group_name]
         if _group.attrs.get("NX_class", "") != group_type:
             raise ValueError(
                 f"Error when creating the group {group_name}: The group already "
@@ -109,23 +121,24 @@ def nxs_create_recursive_groups(
             )
         for key, value in attributes.items():
             _group.attrs[key] = value
-        return _group
-    _parent_groups = [_p.as_posix() for _p in Path(group_name).parents[::-1]][1:]
-    if isinstance(parent, h5py.File) and _parent_groups:
-        nxs_write_root_metadata(parent, default=_parent_groups[0])
-    _group = parent.create_group(group_name)
-    _group.attrs["NX_class"] = group_type
-    for key, value in attributes.items():
-        _group.attrs[key] = value
-    for _intermediate_group_key in _parent_groups:
-        _temp_group = parent[_intermediate_group_key]
-        _nx_key = _temp_group.attrs.get("NX_class")
-        if _nx_key is None:
-            _temp_group.attrs["NX_class"] = "NXentry"
+    else:
+        _group = root.create_group(group_name)
+        _group.attrs["NX_class"] = group_type
+        for key, value in attributes.items():
+            _group.attrs[key] = value
+        for _intermediate_group_key, _key in _groups:
+            _temp_group = root[_intermediate_group_key]
+            _nx_key = _temp_group.attrs.get("NX_class")
+            if _nx_key is None:
+                _temp_group.attrs["NX_class"] = "NXentry"
+    if is_default:
+        root.attrs["default"] = __root_entry
+        for _intermediate_group_key, _key in _groups:
+            root[_intermediate_group_key].attrs["default"] = _key
     return _group
 
 
-def nxs_write_root_metadata(h5file: h5py.File, default: str = "entry") -> None:
+def nxs_write_root_metadata(h5file: h5py.File, default: str | None = None) -> None:
     """
     Write the NxRoot metadata in the given NeXus file.
 
@@ -133,7 +146,7 @@ def nxs_write_root_metadata(h5file: h5py.File, default: str = "entry") -> None:
     ----------
     h5file : h5py.File
         The HDF5 file to create the NxRoot metadata from.
-    default : str
+    default : str or None
         The default entry. The default is `entry`.
     """
     _time_string = iso_timestring()
@@ -143,13 +156,14 @@ def nxs_write_root_metadata(h5file: h5py.File, default: str = "entry") -> None:
         ("h5py_version", h5py.version.version),
         ("creator", "pydidas"),
         ("creator_version", VERSION),
-        ("default", default),
         ("file_update_time", _time_string),
         ("file_name", h5file.filename),
     ]:
         h5file.attrs[_key] = _val
     if "file_time" not in h5file.attrs:
         h5file.attrs["file_time"] = _time_string
+    if default is not None:
+        h5file.attrs["default"] = default
 
 
 def nxs_update_nxroot_timestamp(h5file: h5py.File) -> None:
@@ -212,13 +226,12 @@ def nxs_recursive_update_default_attr(
     default = _name_with_leading_slash(default)
     if isinstance(root, h5py.File):
         _parent_keys = [_p.as_posix() for _p in Path(default).parents[::-1]]
-        _rel_default = _name_with_leading_slash(default)
-        _defaults = _rel_default.split("/")[1:]
+        _defaults = default.split("/")[1:]
     else:
-        _rel_default = default.removeprefix(root.name).removeprefix("/")
-        _parent_keys = [_p.as_posix() for _p in Path(_rel_default).parents[::-1]]
-        _defaults = _rel_default.split("/")
-    if len(_defaults) != len(_parent_keys) or _rel_default not in root:
+        default = default.removeprefix(root.name).removeprefix("/")
+        _parent_keys = [_p.as_posix() for _p in Path(default).parents[::-1]]
+        _defaults = default.split("/")
+    if len(_defaults) != len(_parent_keys) or default not in root:
         raise UserConfigError(
             "Error in `set_recursive_nx_default`: The given default path "
             f"`{default}` is not valid for the given file or group."
@@ -231,6 +244,7 @@ def nxs_write_nxdata(
     parent: h5py.File | h5py.Group,
     name: str,
     data: np.ndarray,
+    is_default: bool = True,
     **attributes: Any,
 ) -> h5py.Group:
     """
@@ -247,6 +261,9 @@ def nxs_write_nxdata(
         The *full* name of the NXdata data entry.
     data: np.ndarray
         The dataset to be stored in the group.
+    is_default : bool
+        If True, the created NXdata group will be set as the default
+        entry in the parent group. The default is True.
     **attributes : Any
         The attributes to be set for the group.
     """
@@ -277,6 +294,8 @@ def nxs_write_nxdata(
             long_name=data.axis_labels[_dim],
             axis=_dim,
         )
+    if is_default:
+        nxs_recursive_update_default_attr(parent, _data_group_name)
     return _data_group
 
 
@@ -363,11 +382,32 @@ def nxs_export_context(
     key : str
         The key where the context object will be stored in the HDF5 file.
     """
-    # parents[-2] is the first parent group which is not the root, i.e. the main entry:
-    _entry = Path(key).parents[-2].name.removeprefix("/")
+    _entry = key.removeprefix("/").split("/")[0]
     nxs_write_root_metadata(h5file, default=_entry)
     nxs_create_nxentry(h5file, entry=_entry)
     _group = nxs_create_recursive_groups(h5file, key, group_type="NXparameters")
     for _key, _param in context_object.params.items():
         _val, _attributes = nxs_param_config_for_dset(_param)
         nxs_write_dataset(_group, _key, _val, **_attributes)
+
+
+def nxs_export_python_config(h5file: h5py.File, key: str) -> None:
+    """
+    Export the current Python configuration to a HDF5 file.
+
+    This function can be used to export Python configuration like version,
+    OS, environment, etc.
+
+    Parameters
+    ----------
+    h5file : h5py.File
+        The  file instance of the HDF5 file to export to.
+    key : str
+        The key where the configuration object will be stored in the HDF5 file.
+    """
+    _group = nxs_create_recursive_groups(h5file, key, group_type="NXcollection")
+    nxs_write_dataset(_group, "python_version", sys.version)
+    nxs_write_dataset(_group, "platform", platform.platform())
+    nxs_write_dataset(_group, "qt_binding", qtpy.API_NAME)
+    _packages = [f"{_d.metadata['Name']}=={_d.version}" for _d in distributions()]
+    nxs_write_dataset(_group, "installed_packages", _packages)

@@ -24,6 +24,8 @@ __maintainer__ = "Malte Storm"
 __status__ = "Production"
 
 
+import platform
+import sys
 import time
 from datetime import datetime
 from unittest.mock import PropertyMock, patch
@@ -31,6 +33,7 @@ from unittest.mock import PropertyMock, patch
 import h5py
 import numpy as np
 import pytest
+import qtpy
 
 from pydidas.core import Dataset, Parameter
 from pydidas.core.exceptions import UserConfigError
@@ -44,6 +47,7 @@ from pydidas.core.utils.hdf5.hdf5_dataset_utils import read_and_decode_hdf5_data
 from pydidas.core.utils.hdf5.nxs_export import (
     nxs_create_nxentry,
     nxs_export_context,
+    nxs_export_python_config,
     nxs_param_config_for_dset,
     nxs_recursive_update_default_attr,
     nxs_update_nxroot_timestamp,
@@ -86,29 +90,36 @@ def random_context() -> ObjectWithParameterCollection:
     return _context
 
 
-def test_nxs_create_recursive_groups__basic(hdf5_file):
+@pytest.mark.parametrize("is_default", [True, False])
+def test_nxs_create_recursive_groups__basic(hdf5_file, is_default):
     _group_name = "test/test2"
     _group_type = "NXdata"
     attributes = {"attr1": "value1", "attr2": "value2"}
     _group = nxs_create_recursive_groups(
-        hdf5_file, _group_name, _group_type, **attributes
+        hdf5_file, _group_name, _group_type, is_default=is_default, **attributes
     )
-    assert hdf5_file.attrs.get("default") == "test"
+    assert hdf5_file.attrs.get("default") == ("test" if is_default else None)
     assert _group_name in hdf5_file
     assert _group.attrs["NX_class"] == _group_type
     for key, value in attributes.items():
         assert _group.attrs[key] == value
 
 
-def test_nxs_create_recursive_groups__nested(hdf5_file):
+@pytest.mark.parametrize("is_default", [True, False])
+def test_nxs_create_recursive_groups__nested(hdf5_file, is_default):
     _group_name = "entry/test/nested"
     _group_type = "NXentry"
     attributes = {"attr1": "value1"}
     _group = nxs_create_recursive_groups(
-        hdf5_file, _group_name, _group_type, **attributes
+        hdf5_file, _group_name, _group_type, is_default=is_default, **attributes
     )
     assert _group_name in hdf5_file
     assert _group.attrs["NX_class"] == _group_type
+    assert hdf5_file.attrs.get("default") == ("entry" if is_default else None)
+    assert hdf5_file["entry"].attrs.get("default") == ("test" if is_default else None)
+    assert hdf5_file["entry/test"].attrs.get("default") == (
+        "nested" if is_default else None
+    )
     for key, value in attributes.items():
         assert _group.attrs[key] == value
 
@@ -212,12 +223,44 @@ def test_nxs_recursive_update_default_attr__w_nonexisting_key(hdf5_file):
 
 
 def test_nxs_write_nxdata__basic(hdf5_file):
-    _name = "entry/test"
+    _name = "entry/test/data"
     data = np.random.random((10, 10))
     attributes = {"attr1": "value1", "attr2": "value2"}
     _group = nxs_write_nxdata(hdf5_file, _name, data, **attributes)
     assert _name in hdf5_file
     assert _group.attrs["NX_class"] == "NXdata"
+    assert hdf5_file.attrs["default"] == "entry"
+    assert hdf5_file["entry"].attrs["default"] == "test"
+    for key, value in attributes.items():
+        assert _group.attrs[key] == value
+
+
+@pytest.mark.parametrize("is_default", [True, False])
+def test_nxs_write_nxdata__w_nested_location(hdf5_file, is_default):
+    _name_start = "entry/other/data"
+    _name = "entry2/test/nested/location"
+    data = np.random.random((10, 10))
+    attributes = {"attr1": "value1", "attr2": "value2"}
+    _group = nxs_write_nxdata(
+        hdf5_file, _name_start, data, is_default=True, **attributes
+    )
+    _group = nxs_write_nxdata(
+        hdf5_file, _name, data, is_default=is_default, **attributes
+    )
+    assert _name in hdf5_file
+    assert _group.attrs["NX_class"] == "NXdata"
+    if is_default:
+        assert hdf5_file.attrs["default"] == "entry2"
+        assert hdf5_file["entry2"].attrs["default"] == "test"
+        assert hdf5_file["entry2/test"].attrs["default"] == "nested"
+        # the NXdata group should not have a default attribute:
+        assert hdf5_file["entry2/test/nested"].attrs.get("default") is None
+    else:
+        assert hdf5_file.attrs.get("default") == "entry"
+        assert hdf5_file["entry"].attrs.get("default") == "other"
+        assert hdf5_file["entry2"].attrs.get("default") is None
+        assert hdf5_file["entry2/test"].attrs.get("default") is None
+        assert hdf5_file["entry2/test/nested"].attrs.get("default") is None
     for key, value in attributes.items():
         assert _group.attrs[key] == value
 
@@ -368,6 +411,40 @@ def test_update_nxroot_timestamp(hdf5_file):
     _time_str = hdf5_file.attrs["file_update_time"]
     _epoch = datetime.fromisoformat(_time_str).timestamp()
     assert np.allclose(_epoch, time.time(), atol=5)
+
+
+def test_nxs_export_python_config__basic(hdf5_file):
+    ### This test was written by an AI tool
+    _key = "entry/python_config"
+    nxs_export_python_config(hdf5_file, _key)
+    _group = hdf5_file[_key]
+    assert _group.attrs["NX_class"] == "NXcollection"
+    assert _group["python_version"][()].decode() == sys.version
+    assert _group["platform"][()].decode() == platform.platform()
+    assert _group["qt_binding"][()].decode() == qtpy.API_NAME
+    _packages = _group["installed_packages"][()]
+    assert f"numpy=={np.__version__}".encode() in _packages
+
+
+def test_nxs_write_root_metadata__no_default(hdf5_file):
+    ### This test was written by an AI tool
+    nxs_write_root_metadata(hdf5_file)
+    assert "default" not in hdf5_file.attrs
+
+
+def test_nxs_write_root_metadata__keeps_existing_file_time(hdf5_file):
+    ### This test was written by an AI tool
+    nxs_write_root_metadata(hdf5_file)
+    _file_time = hdf5_file.attrs["file_time"]
+    nxs_write_root_metadata(hdf5_file)
+    assert hdf5_file.attrs["file_time"] == _file_time
+
+
+def test_nxs_write_nxdata__w_name_without_group(hdf5_file):
+    ### This test was written by an AI tool
+    data = np.random.random((10, 10))
+    with pytest.raises(UserConfigError):
+        nxs_write_nxdata(hdf5_file, "signal", data)
 
 
 if __name__ == "__main__":

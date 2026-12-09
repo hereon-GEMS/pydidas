@@ -36,6 +36,7 @@ Improvements
   metadata handling during integration.
 - Added the `.ravel` method to the Dataset.
 - Added a `reduced chi^2` output to the fitting plugins.
+- Added filter keys for pydidas configuration datasets in NeXus files.
 
 
 Programmatic changes

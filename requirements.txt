@@ -52,7 +52,7 @@ fabio==2025.10.0
     # via
     #   pyfai
     #   silx
-filelock==4.3.3
+filelock==4.4.1
     # via silx
 flexcache==0.3
     # via pint
@@ -142,7 +142,7 @@ numpy==2.4.1
     #   scipy
     #   silx
     #   tifffile
-packaging==26.1
+packaging==26.4
     # via
     #   build
     #   ipykernel

@@ -41,6 +41,7 @@ from pydidas.widgets.silx_plot.silx_actions import LockZoomAction
 from pydidas.widgets.silx_plot.utilities import (
     axis_is_columns,
     check_data_dimensions,
+    check_data_is_numeric,
     get_allowed_kwargs,
     get_column_labels,
 )
@@ -134,6 +135,7 @@ class PydidasPlot1D(Plot1D):
         if isinstance(data, Dataset):
             self.plot_pydidas_dataset(data, **kwargs)
         else:
+            check_data_is_numeric(data)
             check_data_dimensions(data, 1)
             x = kwargs.pop("x", None)
             if x is None or x.size != data.size:  # type: ignore[union-attr]
@@ -179,6 +181,7 @@ class PydidasPlot1D(Plot1D):
             legend : str, optional
                 The legend for the curve(s).
         """
+        check_data_is_numeric(data)
         _reset_zoom = kwargs.pop("resetzoom", True)
         if kwargs.pop("replace", True):
             self.clear_plot()

@@ -146,6 +146,27 @@ def get_column_labels(axis: int, data: Dataset) -> list[str]:
     return [f"column #{index}" for index in range(data.shape[axis])]
 
 
+def check_data_is_numeric(data: Dataset | np.ndarray) -> None:
+    """
+    Check that the data is numeric and not string or bytes data.
+
+    Parameters
+    ----------
+    data : Dataset or np.ndarray
+        The data to display.
+
+    Raises
+    ------
+    UserConfigError
+        If the data has a string or bytes dtype.
+    """
+    if data.dtype.kind in "SU":
+        raise UserConfigError(
+            "The selected view cannot display string data. Please select a "
+            "different view, e.g. the table view, or select numeric data."
+        )
+
+
 def check_data_dimensions(data: Dataset | np.ndarray, target_dim: int) -> None:
     """
     Check the data dimensions.

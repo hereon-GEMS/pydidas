@@ -160,6 +160,8 @@ Bugfixes
   to display data with string values as curve or image.
 - Fixed an issue in NeXus export which did not set the default attribute
   correctly.
+- Fixed issues in PydidasPlot1D and PydidasPlot2D which did not properly
+  handle string data and raised exceptions when trying to plot them.
 
 
 v26.05.19

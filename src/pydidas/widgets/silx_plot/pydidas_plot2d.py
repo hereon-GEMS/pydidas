@@ -56,6 +56,7 @@ from pydidas.widgets.silx_plot.silx_actions import (
 from pydidas.widgets.silx_plot.utilities import (
     axis_is_columns,
     check_data_dimensions,
+    check_data_is_numeric,
     get_allowed_kwargs,
     get_column_labels,
 )
@@ -120,6 +121,7 @@ class PydidasPlot2D(ConfigDictMixin, Plot2D, PydidasQsettingsMixin):
         **kwargs : Any
             Any supported Plot2D.addImage keyword arguments.
         """
+        check_data_is_numeric(data)
         self.remove(_SCATTER_LEGEND, kind="scatter")
         if isinstance(data, Dataset):
             self.plot_pydidas_dataset(data, **kwargs)
@@ -199,6 +201,7 @@ class PydidasPlot2D(ConfigDictMixin, Plot2D, PydidasQsettingsMixin):
         **kwargs : Any
             Additional keyword arguments to be passed to the silx plot method.
         """
+        check_data_is_numeric(data)
         self.reset_ticks()
         check_data_dimensions(data, 2)
         _title = kwargs.pop("title", "")

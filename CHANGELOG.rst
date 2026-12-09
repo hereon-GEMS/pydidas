@@ -156,6 +156,8 @@ Bugfixes
 - Fixed an issue when importing old states which had invalid detector 
   geometries (with respect to the Fit2D-description) which resulted in a failed
   parameter restoration.
+- Fixed an issue in the DataViewer which raised an exception when trying
+  to display data with string values as curve or image.
 
 
 v26.05.19

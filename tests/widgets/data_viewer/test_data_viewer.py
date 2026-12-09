@@ -213,5 +213,64 @@ def test_deleteLater__retains_pop_outs_until_destroyed(
     assert all(_ref() is None for _ref in _refs)
 
 
+### This fixture was written by an AI tool
+@pytest.fixture
+def text_data_1d():
+    return Dataset(np.array(["a", "bb", "ccc"]))
+
+
+### This fixture was written by an AI tool
+@pytest.fixture
+def text_data_2d():
+    return Dataset(np.array([["a", "b", "c"], ["d", "e", "f"]]))
+
+
+### This test was written by an AI tool
+@pytest.mark.gui
+@pytest.mark.parametrize("view", ["view-curve", "view-curve-group", "view-image"])
+@pytest.mark.parametrize("dims", ["text_data_1d", "text_data_2d"])
+def test_set_data__plot_view_with_text_data_raises(
+    request, view: str, dims: str
+) -> None:
+    _viewer = DataViewer()
+    with pytest.raises(UserConfigError):
+        _viewer.set_data(request.getfixturevalue(dims), view=view)
+
+
+### This test was written by an AI tool
+@pytest.mark.gui
+def test_set_data__text_data_with_h5py_string_dtype_raises(tmp_path) -> None:
+    _viewer = DataViewer()
+    with h5py.File(tmp_path / "text.h5", "w") as _file:
+        _dset = _file.create_dataset(
+            "text",
+            data=np.array([["a", "b"], ["c", "d"]], dtype=object),
+            dtype=h5py.string_dtype(),
+        )
+        with pytest.raises(UserConfigError):
+            _viewer.set_data(_dset, view="view-image")
+
+
+### This test was written by an AI tool
+@pytest.mark.gui
+@pytest.mark.parametrize("text_fixture", ["text_data_1d", "text_data_2d"])
+def test_set_data__text_data_defaults_to_table_view(request, text_fixture: str) -> None:
+    _viewer = DataViewer()
+    _viewer.set_data(request.getfixturevalue(text_fixture))
+    assert _viewer._active_view == "view-table"
+
+
+### This test was written by an AI tool
+@pytest.mark.gui
+def test_set_data__numeric_data_after_text_data_error_plots_normally(
+    text_data_2d, data
+) -> None:
+    _viewer = DataViewer()
+    with pytest.raises(UserConfigError):
+        _viewer.set_data(text_data_2d, view="view-image")
+    _viewer.set_data(data, view="view-image")
+    assert _viewer._active_view == "view-image"
+
+
 if __name__ == "__main__":
     pytest.main([__file__])

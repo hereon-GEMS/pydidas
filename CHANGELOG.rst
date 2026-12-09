@@ -37,6 +37,8 @@ Improvements
 - Added the `.ravel` method to the Dataset.
 - Added a `reduced chi^2` output to the fitting plugins.
 - Added filter keys for pydidas configuration datasets in NeXus files.
+- Added a new NXcollection section with the Python environment information
+  to the NeXus export of results.
 
 
 Programmatic changes

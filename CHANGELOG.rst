@@ -38,6 +38,8 @@ Improvements
 - Added a `reduced chi^2` output to the fitting plugins.
 - Fixed an issue which did not lock the configuration frames during
   workflow execution.
+- Fixed an issue which crashed the workers when stopped during worker
+  startup.
 
 Programmatic changes
 --------------------

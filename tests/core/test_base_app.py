@@ -298,7 +298,8 @@ def test_deleteLater__w_mp_manager():
     app._mp_manager_instance = _mgr  # type: ignore
     app._locals = {"lock": _mgr.Lock(), "shared_dict": _mgr.dict()}
     app.deleteLater()
-    assert app._mp_manager_instance._state.value == managers.State.SHUTDOWN  # type: ignore
+    assert app._mp_manager_instance._state.value == managers.State.STARTED  # type: ignore
+    _mgr.shutdown()
 
 
 def test_must_send_signal_and_wait_for_response(base_app):

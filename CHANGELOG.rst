@@ -41,7 +41,7 @@ Improvements
 - Fixed an issue which crashed the workers when stopped during worker
   startup.
 - Added an option to manually set the input data type for sin^2 chi analysis
-  to allow importing
+  to allow importing data with differentor missing axis labels and units.
 
 Programmatic changes
 --------------------
@@ -160,6 +160,9 @@ Bugfixes
 - Fixed an issue when importing old states which had invalid detector 
   geometries (with respect to the Fit2D-description) which resulted in a failed
   parameter restoration.
+- Fixed an issue in the SinSquareChiAnalysis plugin which did not allow to
+  import fitting data from NeXus files due to different handling of axis labels
+  and units in stored datasets.
 
 
 v26.05.19

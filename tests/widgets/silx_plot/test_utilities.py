@@ -27,11 +27,12 @@ __status__ = "Production"
 import numpy as np
 import pytest
 
-from pydidas.core import PydidasQsettings, UserConfigError
+from pydidas.core import Dataset, PydidasQsettings, UserConfigError
 from pydidas.unittest_objects import SignalSpy, create_dataset
 from pydidas.widgets.silx_plot.utilities import (
     axis_is_columns,
     check_data_dimensions,
+    check_data_is_numeric,
     get_column_labels,
 )
 
@@ -78,6 +79,46 @@ def data():
     _data = create_dataset(2, shape=(3, 3))
     _data.axis_units = {0: "", 1: ""}
     return _data
+
+
+### This test was written by an AI tool
+@pytest.mark.parametrize(
+    "dtype", [np.float64, np.int32, np.uint8, np.bool_, np.complex128]
+)
+def test_check_data_is_numeric__numeric_dtypes(dtype):
+    assert check_data_is_numeric(np.zeros((3, 3), dtype=dtype)) is None
+
+
+### This test was written by an AI tool
+@pytest.mark.parametrize("dtype", ["U5", "S5"])
+def test_check_data_is_numeric__string_dtypes(dtype):
+    with pytest.raises(UserConfigError):
+        check_data_is_numeric(np.array([["a", "b"], ["c", "d"]], dtype=dtype))
+
+
+### This test was written by an AI tool
+def test_check_data_is_numeric__dataset_with_strings():
+    _data = Dataset(np.array(["a", "b", "c"]))
+    with pytest.raises(UserConfigError):
+        check_data_is_numeric(_data)
+
+
+### This test was written by an AI tool
+@pytest.mark.parametrize("values", [["a", "bb"], [b"a", b"bb"]])
+def test_check_data_is_numeric__object_array_with_strings(values):
+    _data = np.array(values, dtype=object)
+    with pytest.raises(UserConfigError):
+        check_data_is_numeric(_data)
+
+
+### This test was written by an AI tool
+def test_check_data_is_numeric__empty_object_array():
+    assert check_data_is_numeric(np.array([], dtype=object)) is None
+
+
+### This test was written by an AI tool
+def test_check_data_is_numeric__object_array_with_numbers():
+    assert check_data_is_numeric(np.array([1.0, 2.0], dtype=object)) is None
 
 
 @pytest.mark.parametrize("target_dim", [1, 2, 3])

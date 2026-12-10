@@ -590,9 +590,11 @@ if __name__ == "__main__":
     for _module in ["black", "isort", "flake8"]:
         if f"--{_module}" in sys.argv:
             run_module(_module, staged=_staged, staged_files=_staged_files)
-    for _module in ["ruff-check", "ruff-format", "yamllint"]:
+    for _module in ["ruff-check", "ruff-format"]:
         if f"--{_module}" in sys.argv or "--all" in sys.argv or "--ruff" in sys.argv:
             run_module(_module, staged=_staged, staged_files=_staged_files)
+    if "--yamllint" in sys.argv or "--all" in sys.argv:
+        run_module("yamllint")
     if "--reuse" in sys.argv or "--all" in sys.argv and not _staged:
         run_module("reuse")
     if "--copyright" in sys.argv or "--all" in sys.argv:

@@ -43,6 +43,8 @@ from pydidas.core.constants import HDF5_EXTENSIONS
 from pydidas.core.exceptions import FileReadError
 from pydidas.core.utils.hdf5 import (
     nxs_create_recursive_groups,
+    nxs_export_python_config,
+    nxs_recursive_update_default_attr,
     nxs_write_dataset,
     read_and_decode_hdf5_dataset,
 )
@@ -190,8 +192,8 @@ class ProcessingResultIoHdf5(ProcessingResultIoBase):
             else ""
         )
         for _id, _metadata in result_metadata.items():
+            # convert the metadata to a dictionary if given as Dataset:
             if isinstance(_metadata, Dataset):
-                # convert the metadata to a dictionary if given as Dataset:
                 if squeeze:
                     _metadata = _metadata.squeeze()
                 _metadata = _metadata.property_dict
@@ -199,14 +201,19 @@ class ProcessingResultIoHdf5(ProcessingResultIoBase):
             _shape = tuple(_ax.size for _ax in _metadata["axis_ranges"].values())
             _file_path = self.config["filenames"][_id]
             with h5py.File(_file_path, "r+") as _h5file:
-                _nxdata_group = _h5file["entry/data"]
+                _nxdata_group = nxs_create_recursive_groups(
+                    _h5file,
+                    "entry/data",
+                    group_type="NXdata",
+                    signal="data",
+                    axes=[f"axis_{_i}" for _i in range(_ndim)],
+                    title=_metadata.get("data_label", ""),
+                )
                 _dset = _nxdata_group.create_dataset(
                     "data", shape=_shape, dtype=np.float32
                 )
+                nxs_recursive_update_default_attr(_h5file, "entry/data")
                 _dset.attrs["units"] = _metadata.get("data_unit", "")
-                _nxdata_group.attrs["title"] = _metadata.get("data_label", "")
-                _nxdata_group.attrs["signal"] = "data"
-                _nxdata_group.attrs["axes"] = [f"axis_{_i}" for _i in range(_ndim)]
                 for _dim in range(_ndim):
                     _nxdata_group.attrs[f"axis_{_dim}_indices"] = [_dim]
                     nxs_write_dataset(
@@ -353,13 +360,16 @@ class ProcessingResultIoHdf5(ProcessingResultIoBase):
             _file_path, self.config["processing_tree"], replace=True
         )
         with h5py.File(_file_path, "a") as h5file:
+            nxs_export_python_config(h5file, "entry/pydidas_python_config")
             _node_info_group = nxs_create_recursive_groups(
                 h5file, "entry/node_info", group_type="NXcollection"
             )
             nxs_write_dataset(_node_info_group, "node_id", node_id)
             nxs_write_dataset(_node_info_group, "node_label", result_info.label)
             nxs_write_dataset(_node_info_group, "plugin_name", result_info.plugin_name)
-            nxs_create_recursive_groups(h5file, "entry/data", group_type="NXdata")
+            nxs_create_recursive_groups(
+                h5file, "entry/data", group_type="NXdata", is_default=True
+            )
 
     @staticmethod
     def _combine_scan_and_frame_metadata(

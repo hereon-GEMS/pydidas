@@ -40,6 +40,10 @@ Improvements
 - Added a new NXcollection section with the Python environment information
   to the NeXus export of results.
 
+- Fixed an issue which did not lock the configuration frames during
+  workflow execution.
+- Fixed an issue which crashed the workers when stopped during worker
+  startup.
 
 Programmatic changes
 --------------------

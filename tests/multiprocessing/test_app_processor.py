@@ -197,5 +197,40 @@ class Test_app_processor(unittest.TestCase):
         _thread.join()
 
 
+class _ShapeWaitApp(MpTestApp):
+    """App which never receives the shapes signal, so workers keep waiting."""
+
+    def must_send_signal_and_wait_for_response(self) -> str | None:
+        return "::shapes_not_set::"
+
+    def signal_processed_and_can_continue(self) -> bool:
+        return False
+
+
+def test_app_processor_func__stop_signal_during_shape_wait():  ### This test was written by an AI tool
+    _app = _ShapeWaitApp()
+    _app.multiprocessing_pre_run()
+    _mp_config = {
+        "queue_input": queue.Queue(),
+        "queue_output": queue.Queue(),
+        "queue_stop": queue.Queue(),
+        "queue_shutting_down": queue.Queue(),
+        "queue_signal": queue.Queue(),
+        "logging_level": 10,
+        "lock": threading.Lock(),
+    }
+    _mp_config["queue_input"].put(0)
+    _thread = _ProcThread(_mp_config, _app.__class__, _app.params.copy(), _app.config)
+    _thread.daemon = True
+    _thread.start()
+    try:
+        assert _mp_config["queue_signal"].get(timeout=5) == "::shapes_not_set::"
+    finally:
+        _mp_config["queue_stop"].put(1)
+        _thread.join(timeout=5)
+    assert not _thread.is_alive()
+    assert _mp_config["queue_shutting_down"].get_nowait() == 1
+
+
 if __name__ == "__main__":
     unittest.main()

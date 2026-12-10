@@ -24,8 +24,10 @@ __maintainer__ = "Malte Storm"
 __status__ = "Production"
 
 
+import gc
 import queue
 import threading
+import weakref
 from collections.abc import Iterator
 from multiprocessing.managers import SyncManager
 from pathlib import Path
@@ -34,6 +36,7 @@ from unittest.mock import MagicMock, patch
 import h5py
 import numpy as np
 import pytest
+from qtpy import QtCore
 
 from pydidas import unittest_objects
 from pydidas.apps import ExecuteWorkflowApp
@@ -122,6 +125,11 @@ def app_list() -> Iterator[list[ExecuteWorkflowApp]]:
         app.close_shared_arrays_and_memory()
 
 
+def _flush_deferred_deletes() -> None:
+    """Process the pending Qt deferred deletions, as the event loop would."""
+    QtCore.QCoreApplication.sendPostedEvents(None, QtCore.QEvent.Type.DeferredDelete)
+
+
 @pytest.mark.slow
 def test_creation__w_args(app_list) -> None:
     autosave = get_generic_parameter("autosave_results")
@@ -154,7 +162,72 @@ def test_creation__mp_configuration(app_list, clone_mode) -> None:
         assert (key in app.mp_manager) == (not clone_mode)
 
 
+@pytest.mark.parametrize("clone_mode", [False, True])
+def test_copy__shares_manager_reference(app, clone_mode) -> None:
+    ### This test was written by an AI tool
+    _copy = app.copy(clone_mode=clone_mode)
+    assert _copy._mp_manager_instance is app._mp_manager_instance
+
+
 @pytest.mark.slow
+def test_copy__does_not_shut_down_manager(app) -> None:
+    ### This test was written by an AI tool
+    _copy = app.copy()
+    del _copy
+    gc.collect()
+    assert not app.mp_manager["shapes_set"].is_set()
+
+
+def test_copy__works_after_original_deleted() -> None:
+    ### This test was written by an AI tool
+    app = ExecuteWorkflowApp()
+    _copy = app.copy()
+    app.deleteLater()
+    del app
+    gc.collect()
+    assert not _copy.mp_manager["shapes_set"].is_set()
+    _copy.mp_manager["shapes_set"].set()
+    assert _copy.mp_manager["shapes_set"].is_set()
+    _copy.deleteLater()
+
+
+@pytest.mark.slow
+def test_manager__shut_down_after_app_and_copy_deleted() -> None:
+    ### This test was written by an AI tool
+    app = ExecuteWorkflowApp()
+    _copy = app.copy()
+    _manager_ref = weakref.ref(app._mp_manager_instance)
+    _process = app._mp_manager_instance._process
+    app.deleteLater()
+    _copy.deleteLater()
+    _flush_deferred_deletes()
+    del app, _copy
+    gc.collect()
+    assert _manager_ref() is None
+    assert not _process.is_alive()
+
+
+@pytest.mark.slow
+def test_manager__shut_down_only_after_last_holder_deleted() -> None:
+    ### This test was written by an AI tool
+    app = ExecuteWorkflowApp()
+    _copy = app.copy()
+    _manager_ref = weakref.ref(app._mp_manager_instance)
+    _process = app._mp_manager_instance._process
+    app.deleteLater()
+    _flush_deferred_deletes()
+    del app
+    gc.collect()
+    assert _manager_ref() is not None
+    assert _process.is_alive()
+    _copy.deleteLater()
+    _flush_deferred_deletes()
+    del _copy
+    gc.collect()
+    assert _manager_ref() is None
+    assert not _process.is_alive()
+
+
 def test_prepare_run__reset_shared_runtime_vars(app) -> None:
     app._shared_arrays = {1: np.ones((10, 10)), 2: np.ones((10, 10))}
     app.mp_manager["shapes_available"].set()

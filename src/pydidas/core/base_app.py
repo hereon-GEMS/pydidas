@@ -29,7 +29,6 @@ __all__ = ["BaseApp"]
 
 from collections.abc import Sequence
 from copy import copy, deepcopy
-from multiprocessing.managers import SyncManager
 from pathlib import Path
 from typing import Any, ClassVar, Self
 
@@ -43,7 +42,14 @@ from pydidas.core.parameter_collection import ParameterCollection
 
 
 _TYPES_NOT_TO_COPY = (QtCore.SignalInstance, QtCore.QMetaObject, ParameterCollection)
-_KEYS_NOT_TO_COPY = ["__METAOBJECT__", "mp_manager", "_locals", "params", "clone_mode"]
+_KEYS_NOT_TO_COPY = [
+    "__METAOBJECT__",
+    "mp_manager",
+    "_mp_manager_instance",
+    "_locals",
+    "params",
+    "clone_mode",
+]
 
 
 class BaseApp(ObjectWithParameterCollection):
@@ -65,7 +71,7 @@ class BaseApp(ObjectWithParameterCollection):
 
     default_params: ClassVar[ParameterCollection] = ParameterCollection()
     parse_func: ClassVar[staticmethod] = staticmethod(lambda: {})  # noqa E731
-    attributes_not_to_copy_to_app_clone: ClassVar[list[str]] = ["_mp_manager_instance"]
+    attributes_not_to_copy_to_app_clone: ClassVar[list[str]] = []
     default_config: ClassVar[dict[str, Any]] = {}
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -88,16 +94,6 @@ class BaseApp(ObjectWithParameterCollection):
         for _key, _value in _cmdline_args.items():
             if _key in self.params and _value is not None:
                 self.params.set_value(_key, _value)
-
-    def deleteLater(self) -> None:
-        """
-        Overwrite the deleteLater method to ensure proper cleanup.
-
-        This method is called by the Qt event loop to delete the app instance.
-        """
-        if isinstance(self._mp_manager_instance, SyncManager):
-            self._mp_manager_instance.shutdown()
-        super().deleteLater()
 
     def must_send_signal_and_wait_for_response(self) -> str | None:
         """
@@ -341,7 +337,9 @@ class BaseApp(ObjectWithParameterCollection):
         BaseApp
             The copy of the app.
         """
-        _obj_copy = type(self)(clone_mode=clone_mode)
+        _obj_copy = type(self)(clone_mode=True)
+        _obj_copy.clone_mode = clone_mode
+        _obj_copy._mp_manager_instance = self._mp_manager_instance
         _obj_copy.__dict__.update(
             {
                 _key: copy(_value)

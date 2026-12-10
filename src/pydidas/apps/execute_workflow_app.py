@@ -395,8 +395,13 @@ class ExecuteWorkflowApp(BaseApp):
         return self.config["buffer_pos"]
 
     def deleteLater(self) -> None:
-        """Call the QObject deletion routine of the ExecuteWorkflowApp."""
-        self._cleanup()
+        """
+        Release the shared memory buffers and delete the ExecuteWorkflowApp.
+
+        The multiprocessing manager is shut down once the last app or copy
+        holding it is garbage collected.
+        """
+        self.close_shared_arrays_and_memory()
         super().deleteLater()
 
     def _prepare_mp_configuration(self) -> None:
@@ -585,14 +590,10 @@ class ExecuteWorkflowApp(BaseApp):
                     _node_id
                 ].results
 
-    def _cleanup(self) -> None:
-        """Clean up the app after"""
-        if not self.clone_mode and isinstance(
-            self._mp_manager_instance, mp.managers.SyncManager
-        ):
-            self._mp_manager_instance.shutdown()
-        self.close_shared_arrays_and_memory()
-
     def __del__(self) -> None:
         """Delete the ExecuteWorkflowApp."""
-        self._cleanup()
+        try:
+            self.deleteLater()
+        except RuntimeError:
+            # the C++ object was already deleted by the Qt event loop
+            pass

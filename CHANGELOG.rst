@@ -36,6 +36,10 @@ Improvements
   metadata handling during integration.
 - Added the `.ravel` method to the Dataset.
 - Added a `reduced chi^2` output to the fitting plugins.
+- Fixed an issue which did not lock the configuration frames during
+  workflow execution.
+- Fixed an issue which crashed the workers when stopped during worker
+  startup.
 - Added an option to manually set the input data type for sin^2 chi analysis
   to allow importing
 

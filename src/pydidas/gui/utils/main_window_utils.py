@@ -40,9 +40,10 @@ from pydidas.widgets.utilities import get_pyqt_icon_from_str
 
 
 PROC_FRAME_NAMES = [
-    "Workflow processing/Workflow editing",
+    "Workflow processing/Define diffraction setup",
     "Workflow processing/Define scan",
-    "Workflow processing/Define diffraction experiment",
+    "Workflow processing/Workflow editing",
+    "Workflow processing/Test workflow",
 ]
 
 

@@ -28,6 +28,7 @@ __status__ = "Production"
 __all__ = ["app_processor_func"]
 
 
+import multiprocessing as mp
 import queue
 import time
 from typing import Any
@@ -48,9 +49,13 @@ def _run_taskless_cycle(app: BaseApp, output_queue: queue.Queue) -> bool:
     return _app_carryon
 
 
-def _wait_for_app_response(app: BaseApp, current_results: Any | None) -> Any:
+def _wait_for_app_response(
+    app: BaseApp, current_results: Any | None, stop_queue: mp.Queue
+) -> tuple[Any, bool]:
     """
     Wait for the app to process a signal and continue.
+
+    The wait is interrupted if a stop signal is received in the stop queue.
 
     Parameters
     ----------
@@ -58,17 +63,25 @@ def _wait_for_app_response(app: BaseApp, current_results: Any | None) -> Any:
         The application instance.
     current_results : Any or None
         The results object or None.
+    stop_queue : mp.Queue
+        The queue to check for stop signals.
 
     Returns
     -------
     Any
         The app result.
+    bool
+        Flag whether the wait was interrupted by a stop signal.
     """
     while not app.signal_processed_and_can_continue():
-        time.sleep(0.005)
+        try:
+            stop_queue.get_nowait()
+            return current_results, True
+        except queue.Empty:
+            time.sleep(0.005)
     if current_results is None:
         current_results = app.get_latest_results()
-    return current_results
+    return current_results, False
 
 
 def app_processor_func(
@@ -167,7 +180,13 @@ def app_processor_func(
                 _signal = _app.must_send_signal_and_wait_for_response()
                 if _signal is not None:
                     _signal_queue.put(_signal)
-                    _results = _wait_for_app_response(_app, _results)
+                    _results, _stopped = _wait_for_app_response(
+                        _app, _results, _stop_queue
+                    )
+                    if _stopped:
+                        _debug_message("Received stop queue signal while waiting.")
+                        _wait_for_output = False
+                        break
                 _output_queue.put([_arg, _results])
                 _debug_message(f"Finished computation of item `{_arg}`")
             else:

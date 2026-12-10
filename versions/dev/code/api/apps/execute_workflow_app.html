@@ -579,7 +579,9 @@ The default is False.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pydidas.apps.ExecuteWorkflowApp.deleteLater">
 <span class="sig-name descname"><span class="pre">deleteLater</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pydidas.apps.ExecuteWorkflowApp.deleteLater" title="Link to this definition">#</a></dt>
-<dd><p>Call the QObject deletion routine of the ExecuteWorkflowApp.</p>
+<dd><p>Release the shared memory buffers and delete the ExecuteWorkflowApp.</p>
+<p>The multiprocessing manager is shut down once the last app or copy
+holding it is garbage collected.</p>
 </dd></dl>
 
 <dl class="py method">

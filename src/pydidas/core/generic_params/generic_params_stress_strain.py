@@ -1,6 +1,6 @@
 # This file is part of pydidas.
 #
-# Copyright 2023 - 2025, Helmholtz-Zentrum Hereon
+# Copyright 2023 - 2026, Helmholtz-Zentrum Hereon
 # SPDX-License-Identifier: GPL-3.0-only
 #
 # pydidas is free software: you can redistribute it and/or modify
@@ -21,7 +21,7 @@ Parameters which are not included in other specialized modules.
 """
 
 __author__ = "Malte Storm"
-__copyright__ = "Copyright 2023 - 2025, Helmholtz-Zentrum Hereon"
+__copyright__ = "Copyright 2023 - 2026, Helmholtz-Zentrum Hereon"
 __license__ = "GPL-3.0-only"
 __maintainer__ = "Malte Storm"
 __status__ = "Production"
@@ -58,6 +58,29 @@ GENERIC_PARAMS_STRESS_STRAIN = {
             "The upper boundary for the fitting range (in sin^2(chi)). This "
             "parameter is used to set the upper limit for the fitting range and "
             "it allows to ignore the last few points of the data."
+        ),
+    },
+    "sin2_input_type": {
+        "type": str,
+        "default": "automatic",
+        "name": "Input data type",
+        "choices": [
+            "automatic",
+            "2theta / deg",
+            "2theta / rad",
+            "d-spacing / nm",
+            "d-spacing / A",
+            "Q / nm^-1",
+            "Q / A^-1",
+            "r / mm",
+        ],
+        "unit": "",
+        "range": None,
+        "allow_None": False,
+        "tooltip": (
+            "The type and unit of the input data. If `automatic`, "
+            "the type is derived from the input data. Otherwise, the selected "
+            "type is used for the conversion."
         ),
     },
     "selected_data_source": {

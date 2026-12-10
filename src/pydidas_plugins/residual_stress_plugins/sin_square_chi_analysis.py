@@ -60,10 +60,12 @@ from pydidas.widgets.plugin_config_widgets import GenericPluginConfigWidget
 
 _VALID_DATA_AXIS_1_LABELS = ("2theta", "d-spacing", "Q", "r")
 _VALID_UNITS = ("nm", "A", "nm^-1", "A^-1", "deg", "rad", "mm")
+_AUTOMATIC_INPUT_TYPE = "automatic"
 
 _PARAM_KEY_ORDER = [
     "keep_results",
     "label",
+    "sin2_input_type",
     "output_type",
     "sin_square_chi_low_fit_limit",
     "sin_square_chi_high_fit_limit",
@@ -153,11 +155,14 @@ class SinSquareChiAnalysis(ProcPlugin, OutputPlugin):
     output_data_dim = 1
     new_dataset = True
     generic_params = OutputPlugin.generic_params.copy()
-    default_params = get_generic_param_collection(
-        "output_type",
-        "sin_square_chi_low_fit_limit",
-        "sin_square_chi_high_fit_limit",
-        "output_export_images_flag",
+    default_params = ParameterCollection(
+        get_generic_param_collection(
+            "output_type",
+            "sin2_input_type",
+            "sin_square_chi_low_fit_limit",
+            "sin_square_chi_high_fit_limit",
+            "output_export_images_flag",
+        ),
     )
     has_unique_parameter_config_widget = True
     advanced_parameters = OutputPlugin.advanced_parameters + [
@@ -315,10 +320,20 @@ class SinSquareChiAnalysis(ProcPlugin, OutputPlugin):
         if self.get_param_value("output_type") == "Same as input":
             self._converter = self._converter_identity
             self.config["converter_args"] = ()
-            self.output_data_label = f"fitted coefficients ({input_data.data_label})"
-            self.output_data_unit = input_data.data_unit
+            _input_type = self.get_param_value("sin2_input_type")
+            if _input_type == _AUTOMATIC_INPUT_TYPE:
+                self.output_data_label = (
+                    f"fitted coefficients ({input_data.data_label})"
+                )
+                self.output_data_unit = input_data.data_unit
+            else:
+                _data_label, self.output_data_unit = _input_type.split(" / ")
+                self.output_data_label = f"fitted coefficients ({_data_label})"
         else:
-            _input_type = input_data.data_label + " / " + input_data.data_unit
+            if self.get_param_value("sin2_input_type") == _AUTOMATIC_INPUT_TYPE:
+                _input_type = input_data.data_label + " / " + input_data.data_unit
+            else:
+                _input_type = self.get_param_value("sin2_input_type")
             _output = self.get_param_value("output_type")
             self._converter = convert_integration_result
             self.config["converter_args"] = (

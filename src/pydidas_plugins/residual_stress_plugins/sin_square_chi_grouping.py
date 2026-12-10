@@ -306,12 +306,10 @@ class SinSquareChiGrouping(ProcPlugin):
                 f"Key '{LABELS_POSITION}' not found in data_label."
             )
 
-        parts = ds.data_label.split("/")
+        pos_unit = get_position_unit(ds.data_label)
 
-        if len(parts) != 2:
+        if pos_unit is None:
             raise ValueError("Invalid data_label format. Expected 'position / unit'.")
-
-        pos_unit = parts[1].strip()
 
         if pos_unit not in INTEGRATION_RESULT_UNITS:
             self.raise_UserConfigError(
@@ -319,7 +317,7 @@ class SinSquareChiGrouping(ProcPlugin):
             )
 
         # Update the dataset with the verified unit
-        ds.data_label = parts[0].strip()
+        ds.data_label = LABELS_POSITION
         ds.data_unit = pos_unit
 
     def __init__(self):

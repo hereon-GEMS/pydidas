@@ -36,7 +36,8 @@ Improvements
   metadata handling during integration.
 - Added the `.ravel` method to the Dataset.
 - Added a `reduced chi^2` output to the fitting plugins.
-
+- Added an option to manually set the input data type for sin^2 chi analysis
+  to allow importing
 
 Programmatic changes
 --------------------

@@ -36,6 +36,10 @@ Improvements
   metadata handling during integration.
 - Added the `.ravel` method to the Dataset.
 - Added a `reduced chi^2` output to the fitting plugins.
+- Added filter keys for pydidas configuration datasets in NeXus files.
+- Added a new NXcollection section with the Python environment information
+  to the NeXus export of results.
+
 - Fixed an issue which did not lock the configuration frames during
   workflow execution.
 - Fixed an issue which crashed the workers when stopped during worker
@@ -158,6 +162,12 @@ Bugfixes
 - Fixed an issue when importing old states which had invalid detector 
   geometries (with respect to the Fit2D-description) which resulted in a failed
   parameter restoration.
+- Fixed an issue in the DataViewer which raised an exception when trying
+  to display data with string values as curve or image.
+- Fixed an issue in NeXus export which did not set the default attribute
+  correctly.
+- Fixed issues in PydidasPlot1D and PydidasPlot2D which did not properly
+  handle string data and raised exceptions when trying to plot them.
 
 
 v26.05.19

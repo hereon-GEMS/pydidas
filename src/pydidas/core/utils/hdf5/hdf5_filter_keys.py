@@ -40,18 +40,24 @@ FILTER_KEYS = [
     "/entry/instrument/detector/",
     "/entry/instrument/detector/detectorSpecific/",
     "/entry/sample/",
+    "/entry/pydidas_workflow/",
+    "/entry/pydidas_python_config/",
 ]
 
 FILTER_EXCEPTIONS = {
     "/entry/instrument/detector/": ["/entry/instrument/detector/data"],
     "/entry/instrument/detector/detectorSpecific/": [],
     "/entry/sample/": [],
+    "/entry/pydidas_workflow/": [],
+    "/entry/pydidas_python_config/": [],
 }
 
 FILTER_KEY_DEFAULT_ACTIVE = {
     "/entry/instrument/detector/": True,
     "/entry/instrument/detector/detectorSpecific/": False,
     "/entry/sample/": False,
+    "/entry/pydidas_workflow/": True,
+    "/entry/pydidas_python_config/": True,
 }
 
 FILTER_KEY_TITLE = {
@@ -60,6 +66,8 @@ FILTER_KEY_TITLE = {
         " Hide Dectris\n `detectorSpecific` keys"
     ),
     "/entry/sample/": " Hide `/entry/sample` keys",
+    "/entry/pydidas_workflow/": " Hide `/entry/pydidas_workflow`\n keys",
+    "/entry/pydidas_python_config/": " Hide `/entry/pydidas_python_config`\n keys",
 }
 
 FILTER_KEY_TOOLTIP = {
@@ -80,5 +88,13 @@ FILTER_KEY_TOOLTIP = {
     "/entry/sample/": (
         "Hide all keys in the group `/entry/sample/`. This group is used to store "
         "metadata about the sample, e.g. the sample name, the sample position, etc."
+    ),
+    "/entry/pydidas_workflow/": (
+        "Hide all keys in the group `/entry/pydidas_workflow/`. This group "
+        "is used to store the workflow configuration."
+    ),
+    "/entry/pydidas_python_config/": (
+        "Hide all keys in the group `/entry/pydidas_python_config/`. "
+        "This group is used to store the Python environment metadata."
     ),
 }

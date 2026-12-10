@@ -36,7 +36,8 @@ Improvements
   metadata handling during integration.
 - Added the `.ravel` method to the Dataset.
 - Added a `reduced chi^2` output to the fitting plugins.
-
+- Fixed an issue which did not lock the configuration frames during
+  workflow execution.
 
 Programmatic changes
 --------------------

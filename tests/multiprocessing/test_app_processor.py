@@ -221,10 +221,13 @@ def test_app_processor_func__stop_signal_during_shape_wait():  ### This test was
     }
     _mp_config["queue_input"].put(0)
     _thread = _ProcThread(_mp_config, _app.__class__, _app.params.copy(), _app.config)
+    _thread.daemon = True
     _thread.start()
-    assert _mp_config["queue_signal"].get(timeout=5) == "::shapes_not_set::"
-    _mp_config["queue_stop"].put(1)
-    _thread.join(timeout=5)
+    try:
+        assert _mp_config["queue_signal"].get(timeout=5) == "::shapes_not_set::"
+    finally:
+        _mp_config["queue_stop"].put(1)
+        _thread.join(timeout=5)
     assert not _thread.is_alive()
     assert _mp_config["queue_shutting_down"].get_nowait() == 1
 

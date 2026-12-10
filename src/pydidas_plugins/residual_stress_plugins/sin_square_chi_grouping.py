@@ -44,6 +44,7 @@ from pydidas.core.constants import (
     PROC_PLUGIN,
     PROC_PLUGIN_STRESS_STRAIN,
 )
+from pydidas.core.exceptions import UserConfigError
 from pydidas.plugins import ProcPlugin
 
 
@@ -53,9 +54,71 @@ LABELS_POSITION = "position"
 LABELS_DIM0 = "0: d-, 1: d+, 2: d_mean"
 
 UNITS_DEGREE = "deg"
+CHI_UNITS_ALLOWED: list[str] = [UNITS_DEGREE]
+
+POSITION_UNIT_TO_TYPE = {
+    "deg": "2theta",
+    "rad": "2theta",
+    "nm": "d-spacing",
+    "A": "d-spacing",
+    "A^-1": "Q",
+    "nm^-1": "Q",
+    "mm": "r",
+}
 
 S2C_TOLERANCE = 1e-6
 NPT_AZIM_LIMIT = 3000
+
+
+def get_position_unit(data_label: str) -> str | None:
+    """
+    Get the unit of the `position` entry in a fit-result data_label.
+
+    Parameters
+    ----------
+    data_label : str
+        The data_label, e.g. "position / deg; amplitude / cts; ...".
+
+    Returns
+    -------
+    str or None
+        The unit of the `position` entry or None if it is not found.
+    """
+    for _part in data_label.split(";"):
+        if "/" not in _part:
+            continue
+        _name, _unit = _part.split("/", 1)
+        if _name.strip() == LABELS_POSITION:
+            return _unit.strip()
+    return None
+
+
+def get_integration_type(unit: str) -> str:
+    """
+    Get the integration result type (e.g. "2theta") for a position unit.
+
+    Parameters
+    ----------
+    unit : str
+        The unit of the position values, e.g. "deg".
+
+    Returns
+    -------
+    str
+        The integration result type.
+
+    Raises
+    ------
+    UserConfigError
+        If the unit does not correspond to a supported integration result type.
+    """
+    if unit not in POSITION_UNIT_TO_TYPE:
+        raise UserConfigError(
+            f"The position unit `{unit}` does not correspond to a supported "
+            f"integration result type. Supported units are "
+            f"[{', '.join(POSITION_UNIT_TO_TYPE)}]."
+        )
+    return POSITION_UNIT_TO_TYPE[unit]
 
 
 # Define the Enum
@@ -227,16 +290,14 @@ class SinSquareChiGrouping(ProcPlugin):
         ds : Dataset
             The dataset to extract and verify units from.
         """
-        chi_units_allowed: list[str] = [UNITS_DEGREE]
-
         if (
             ds.axis_labels[0] not in [LABELS_CHI]
-            or ds.axis_units[0] not in chi_units_allowed
+            or ds.axis_units[0] not in CHI_UNITS_ALLOWED
         ):
             self.raise_UserConfigError(
                 "The input dataset does not contain chi values in the axis and/or "
                 "the chi values are given in an unsupported unit. Supported units "
-                f"are [{', '.join(chi_units_allowed)}]."
+                f"are [{', '.join(CHI_UNITS_ALLOWED)}]."
             )
 
         # Ensure 'position' is in the data_label
@@ -245,12 +306,10 @@ class SinSquareChiGrouping(ProcPlugin):
                 f"Key '{LABELS_POSITION}' not found in data_label."
             )
 
-        parts = ds.data_label.split("/")
+        pos_unit = get_position_unit(ds.data_label)
 
-        if len(parts) != 2:
+        if pos_unit is None:
             raise ValueError("Invalid data_label format. Expected 'position / unit'.")
-
-        pos_unit = parts[1].strip()
 
         if pos_unit not in INTEGRATION_RESULT_UNITS:
             self.raise_UserConfigError(
@@ -258,7 +317,7 @@ class SinSquareChiGrouping(ProcPlugin):
             )
 
         # Update the dataset with the verified unit
-        ds.data_label = parts[0].strip()
+        ds.data_label = LABELS_POSITION
         ds.data_unit = pos_unit
 
     def __init__(self):
@@ -484,16 +543,13 @@ class SinSquareChiGrouping(ProcPlugin):
 
         ds_units: dict[int, list[str, str]] = self._extract_units(ds)
 
-        # Only chi in degree is allowed.
-        chi_units_allowed: list[str] = [UNITS_DEGREE]
-
         for val in ds_units.values():
             # First item in the value list is the label (e.g., 'position', 'chi')
             # Second item is the unit (e.g., 'nm', 'deg')
             label, unit = val
             if label == LABELS_POSITION and unit not in INTEGRATION_RESULT_UNITS:
                 self.raise_UserConfigError(f"Unit {unit} not allowed for {label}.")
-            if label == LABELS_CHI and unit not in chi_units_allowed:
+            if label == LABELS_CHI and unit not in CHI_UNITS_ALLOWED:
                 self.raise_UserConfigError(f"Unit {unit} not allowed for {label}.")
 
     def _extract_d_spacing(self, ds: Dataset, pos_key: int, pos_idx: int) -> Dataset:
@@ -701,15 +757,21 @@ class SinSquareChiGrouping(ProcPlugin):
         """
         Update the output labels of the plugin based on the extracted units.
 
+        The output type is taken from the fit metadata if available. Otherwise,
+        it is derived from the position unit, so that both live and imported
+        fit results can be processed.
+
         Parameters
         ----------
         data_w_units : Dataset
             The dataset containing the extracted units.
         """
         self.output_data_label = data_w_units.metadata.get(
-            "fitted_axis_label", "undefined"
+            "fitted_axis_label", get_integration_type(data_w_units.data_unit)
         )
-        self.output_data_unit = data_w_units.metadata.get("fitted_axis_unit", "")
+        self.output_data_unit = data_w_units.metadata.get(
+            "fitted_axis_unit", data_w_units.data_unit
+        )
 
     def _idx_s2c_grouping(
         self, chi: np.ndarray, tolerance: float = S2C_TOLERANCE

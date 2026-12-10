@@ -398,5 +398,38 @@ def test_write_results__all_nan(plugin, fitted_2theta_deg_data):
     assert Path(_fname).is_file()
 
 
+def test_sin2_input_type__default_is_automatic(plugin):
+    ### This test was written by an AI tool
+    assert plugin.get_param_value("sin2_input_type") == "automatic"
+
+
+def test_set_up_converter__manual_input_type_overrides_label(plugin):
+    ### This test was written by an AI tool
+    plugin.set_param_value("output_type", "d-spacing / nm")
+    ds = Dataset(np.ones((3, 4)), data_label="2theta", data_unit="deg")
+    plugin.set_param_value("sin2_input_type", "Q / A^-1")
+    plugin._set_up_converter(ds)
+    assert plugin.config["converter_args"][:2] == ("Q / A^-1", "d-spacing / nm")
+
+
+def test_set_up_converter__automatic_input_type_uses_label(plugin):
+    ### This test was written by an AI tool
+    plugin.set_param_value("output_type", "d-spacing / nm")
+    ds = Dataset(np.ones((3, 4)), data_label="2theta", data_unit="deg")
+    plugin.set_param_value("sin2_input_type", "automatic")
+    plugin._set_up_converter(ds)
+    assert plugin.config["converter_args"][:2] == ("2theta / deg", "d-spacing / nm")
+
+
+def test_set_up_converter__manual_input_type_used_for_same_as_input(plugin):
+    ### This test was written by an AI tool
+    plugin.set_param_value("output_type", "Same as input")
+    ds = Dataset(np.ones((3, 4)), data_label="2theta", data_unit="deg")
+    plugin.set_param_value("sin2_input_type", "Q / A^-1")
+    plugin._set_up_converter(ds)
+    assert plugin.output_data_label == "fitted coefficients (Q)"
+    assert plugin.output_data_unit == "A^-1"
+
+
 if __name__ == "__main__":
     pytest.main()

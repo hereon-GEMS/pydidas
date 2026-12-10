@@ -41,6 +41,8 @@ from pydidas_plugins.residual_stress_plugins.sin_square_chi_grouping import (
     NPT_AZIM_LIMIT,
     S2C_TOLERANCE,
     UNITS_DEGREE,
+    get_integration_type,
+    get_position_unit,
 )
 
 from pydidas.core import Dataset, UserConfigError
@@ -2797,6 +2799,73 @@ def test_sort(data_values):
     sorted_arr_idx = np.argsort(data_val)
     assert np.allclose(ds.array, np.sort(data_val))
     assert np.allclose(ds.axis_ranges[0], axis_val[sorted_arr_idx])
+
+
+NEXUS_FULL_LABEL = "position / deg; amplitude / cts; area / (cts * deg); FWHM / deg"
+
+
+@pytest.mark.parametrize(
+    "data_label, expected",
+    [
+        ("position / deg", "deg"),
+        ("position / nm", "nm"),
+        (NEXUS_FULL_LABEL, "deg"),
+        ("amplitude / cts; position / A^-1", "A^-1"),
+        ("length / m", None),
+        ("", None),
+    ],
+)
+def test_get_position_unit__parametrized(data_label, expected):
+    ### This test was written by an AI tool
+    assert get_position_unit(data_label) == expected
+
+
+@pytest.mark.parametrize(
+    "unit, expected",
+    [
+        ("deg", "2theta"),
+        ("rad", "2theta"),
+        ("A^-1", "Q"),
+        ("nm^-1", "Q"),
+        ("nm", "d-spacing"),
+        ("A", "d-spacing"),
+        ("mm", "r"),
+    ],
+)
+def test_get_integration_type__supported_units(unit, expected):
+    ### This test was written by an AI tool
+    assert get_integration_type(unit) == expected
+
+
+def test_get_integration_type__unsupported_unit():
+    ### This test was written by an AI tool
+    with pytest.raises(UserConfigError):
+        get_integration_type("m")
+
+
+def test_extract_and_verify_units__nexus_full_label(
+    plugin, base_dataset_one_fit_parameter_factory
+):
+    ### This test was written by an AI tool
+    test_ds = base_dataset_one_fit_parameter_factory(UNITS_DEGREE)
+    test_ds.data_label = NEXUS_FULL_LABEL
+    plugin._extract_and_verify_units(test_ds)
+    assert test_ds.data_label == LABELS_POSITION
+    assert test_ds.data_unit == UNITS_DEGREE
+
+
+def test__update_data_labels_from_extracted_units__nexus_no_fit_metadata(
+    plugin, base_dataset_one_fit_parameter_factory
+):
+    ### This test was written by an AI tool
+    test_ds = base_dataset_one_fit_parameter_factory(UNITS_DEGREE)
+    test_ds.data_label = NEXUS_FULL_LABEL
+    test_ds.metadata = {}
+    plugin._extract_and_verify_units(test_ds)
+    plugin._update_data_labels_from_extracted_units(test_ds)
+    assert "undefined" not in plugin.output_data_label
+    assert plugin.output_data_label == "2theta"
+    assert plugin.output_data_unit == UNITS_DEGREE
 
 
 def test_sort_explicit():

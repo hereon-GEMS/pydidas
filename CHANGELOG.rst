@@ -39,11 +39,12 @@ Improvements
 - Added filter keys for pydidas configuration datasets in NeXus files.
 - Added a new NXcollection section with the Python environment information
   to the NeXus export of results.
-
 - Fixed an issue which did not lock the configuration frames during
   workflow execution.
 - Fixed an issue which crashed the workers when stopped during worker
   startup.
+- Added an option to manually set the input data type for sin^2 chi analysis
+  to allow importing data with differentor missing axis labels and units.
 
 Programmatic changes
 --------------------
@@ -168,6 +169,9 @@ Bugfixes
   correctly.
 - Fixed issues in PydidasPlot1D and PydidasPlot2D which did not properly
   handle string data and raised exceptions when trying to plot them.
+- Fixed an issue in the SinSquareChiAnalysis plugin which did not allow to
+  import fitting data from NeXus files due to different handling of axis labels
+  and units in stored datasets.
 
 
 v26.05.19

@@ -54,6 +54,7 @@ class FitFuncBase(metaclass=FitFuncMeta):
     num_peak_params = 3
     center_param_index = 2
     amplitude_param_index = 0
+    min_peak_separation = 0.0
 
     @staticmethod
     def func(c: tuple[float], x: ndarray) -> ndarray:
@@ -323,8 +324,9 @@ class FitFuncBase(metaclass=FitFuncMeta):
         y : np.ndarray
             The data values.
         **kwargs : Any
-            Additional kwargs for background order (bg_order) or starting values for
-            the fit params.
+            Additional kwargs for background order (bg_order) or starting values
+            for the fit params, or the minimum separation between peaks in
+            multiples of the peak FWHM (min_peak_separation).
 
         Returns
         -------
@@ -332,17 +334,44 @@ class FitFuncBase(metaclass=FitFuncMeta):
             The list with the starting fit parameters.
         """
 
-        def _calc_starting_params(local_kws: dict[str, Any]) -> tuple[float]:
+        def _peak_fwhm(params: tuple[float]) -> float:
+            """Get the numerical FWHM of the guessed single peak."""
+            _profile = cls.func(params, x)
+            _above = x[_profile >= 0.5 * _profile.max()]
+            return _above[-1] - _above[0] if _above.size > 1 else x[1] - x[0]
+
+        def _find_new_center(
+            y_res: ndarray, found: list[tuple[float, float]]
+        ) -> float | None:
+            """Find the maximum of the residual outside the zones of the found peaks."""
+            _mask = np.ones(x.shape, dtype=bool)
+            for _x0, _fwhm in found:
+                _mask &= np.abs(x - _x0) > _min_separation * _fwhm
+            if not _mask.any():
+                return None
+            return x[np.where(_mask, y_res, -np.inf).argmax()]
+
+        def _calc_starting_params(
+            local_kws: dict[str, Any], order: list[int] | None = None
+        ) -> tuple[float]:
             """Calculate the starting parameters for all the given peaks."""
-            _peak_params = []
+            _order = list(range(cls.num_peaks)) if order is None else order
+            _peaks = {}
+            _found = []
             _y_temp = _y.copy()
-            for _index in range(cls.num_peaks):
-                _params = cls.guess_peak_start_params(x, _y_temp, _index, **local_kws)
-                _peak_params.extend(_params)
-                _y_temp = _y_temp - cls.func(_params, x)
-            return cls.sort_fitted_peaks_by_position(
-                tuple(_peak_params) + _bg_params, num_peaks=_index + 1
-            )
+            for _index in _order:
+                _kws = local_kws
+                if f"center{_index}_start" not in local_kws and _found:
+                    _center = _find_new_center(_y_temp, _found)
+                    if _center is not None:
+                        _kws = local_kws | {f"center{_index}_start": _center}
+                _params = cls.guess_peak_start_params(x, _y_temp, _index, **_kws)
+                _peaks[_index] = _params
+                _profile = cls.func(_params, x)
+                _found.append((_params[cls.center_param_index], _peak_fwhm(_params)))
+                _y_temp = _y_temp - _profile
+            _peak_params = tuple(_p for _i in range(cls.num_peaks) for _p in _peaks[_i])
+            return cls.sort_fitted_peaks_by_position(_peak_params + _bg_params)
 
         bg_order = kwargs.get("bg_order", None)
         _y, _bg_params = cls.estimate_background_params(x, y, bg_order)
@@ -351,6 +380,8 @@ class FitFuncBase(metaclass=FitFuncMeta):
                 cls.guess_peak_start_params(x, _y, None, **kwargs) * cls.num_peaks
             )
             return _peak_params + _bg_params
+
+        _min_separation = kwargs.get("min_peak_separation", cls.min_peak_separation)
 
         _tmp_kwargs = copy.deepcopy(kwargs)
         _tmp_kwargs["bounds"] = (cls.param_bounds_low, cls.param_bounds_high)
@@ -364,7 +395,8 @@ class FitFuncBase(metaclass=FitFuncMeta):
                 _new_kwargs[f"center{_i}_start"] = _params1[
                     cls.param_labels.index(f"center{_i}")
                 ]
-        _params = _calc_starting_params(_new_kwargs)
+        _order = [int(_i) for _i in np.argsort(cls.amplitude(_params1))[::-1]]
+        _params = _calc_starting_params(_new_kwargs, order=_order)
         return _params
 
     @classmethod

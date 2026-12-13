@@ -886,6 +886,10 @@ class BaseFitPlugin(ProcPlugin):
                 _val = self.get_param_value(_key)
                 if _val is not None:
                     self._fit_presets[f"width{_index}_start"] = _val
+        if "fit_min_peak_separation" in self.params:
+            self._fit_presets["min_peak_separation"] = self.get_param_value(
+                "fit_min_peak_separation"
+            )
 
     def _check_min_peak_height(self) -> bool:
         """

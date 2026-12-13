@@ -54,6 +54,7 @@ class FitFuncBase(metaclass=FitFuncMeta):
     num_peak_params = 3
     center_param_index = 2
     amplitude_param_index = 0
+    min_peak_separation = 0.0
 
     @staticmethod
     def func(c: tuple[float], x: ndarray) -> ndarray:
@@ -323,27 +324,15 @@ class FitFuncBase(metaclass=FitFuncMeta):
         y : np.ndarray
             The data values.
         **kwargs : Any
-            Additional kwargs for background order (bg_order) or starting values for
-            the fit params.
+            Additional kwargs for background order (bg_order) or starting values
+            for the fit params, or the minimum separation between peaks in
+            multiples of the peak FWHM (min_peak_separation).
 
         Returns
         -------
         list[float]
             The list with the starting fit parameters.
         """
-
-        def _calc_starting_params(local_kws: dict[str, Any]) -> tuple[float]:
-            """Calculate the starting parameters for all the given peaks."""
-            _peak_params = []
-            _y_temp = _y.copy()
-            for _index in range(cls.num_peaks):
-                _params = cls.guess_peak_start_params(x, _y_temp, _index, **local_kws)
-                _peak_params.extend(_params)
-                _y_temp = _y_temp - cls.func(_params, x)
-            return cls.sort_fitted_peaks_by_position(
-                tuple(_peak_params) + _bg_params, num_peaks=_index + 1
-            )
-
         bg_order = kwargs.get("bg_order", None)
         _y, _bg_params = cls.estimate_background_params(x, y, bg_order)
         if cls.num_peaks == 1:
@@ -352,20 +341,86 @@ class FitFuncBase(metaclass=FitFuncMeta):
             )
             return _peak_params + _bg_params
 
+        _min_sep = kwargs.get("min_peak_separation", cls.min_peak_separation)
+
         _tmp_kwargs = copy.deepcopy(kwargs)
         _tmp_kwargs["bounds"] = (cls.param_bounds_low, cls.param_bounds_high)
         for _i in range(cls.num_peaks):
             _ = _tmp_kwargs.pop(f"center{_i}_start", None)
+        _params1 = cls._guess_multi_peak_params(
+            x, _y, _bg_params, _tmp_kwargs, _min_sep
+        )
 
-        _params1 = _calc_starting_params(_tmp_kwargs)
         _new_kwargs = copy.deepcopy(kwargs)
         for _i in range(cls.num_peaks):
             if f"center{_i}_start" not in _new_kwargs:
                 _new_kwargs[f"center{_i}_start"] = _params1[
                     cls.param_labels.index(f"center{_i}")
                 ]
-        _params = _calc_starting_params(_new_kwargs)
-        return _params
+
+        _order = (
+            [int(_i) for _i in np.argsort(cls.amplitude(_params1))[::-1]]
+            if _min_sep > 0
+            else None
+        )
+        return cls._guess_multi_peak_params(
+            x, _y, _bg_params, _new_kwargs, _min_sep, _order
+        )
+
+    @classmethod
+    def _guess_multi_peak_params(
+        cls,
+        x: ndarray,
+        y: ndarray,
+        bg_params: tuple[float],
+        local_kws: dict[str, Any],
+        min_separation: float,
+        order: list[int] | None = None,
+    ) -> tuple[float]:
+        """
+        Guess all peaks sequentially, subtracting each guess from the data.
+
+        Parameters
+        ----------
+        x : ndarray
+            The x points of the data.
+        y : ndarray
+            The background-corrected data values.
+        bg_params : tuple[float]
+            The background parameters.
+        local_kws : dict[str, Any]
+            The keyword arguments for the single peak guesses.
+        min_separation : float
+            The minimum distance of a new peak to found peaks in multiples of
+            their FWHM. Values <= 0 disable the exclusion.
+        order : list[int] | None
+            The order in which the peaks are guessed. None uses the peak numbers.
+
+        Returns
+        -------
+        tuple[float]
+            The starting parameters, sorted by peak position.
+        """
+        _order = list(range(cls.num_peaks)) if order is None else order
+        _peaks = {}
+        _found = []
+        _y_temp = y.copy()
+        for _index in _order:
+            _kws = local_kws
+            if f"center{_index}_start" not in local_kws:
+                _center = cls._find_center_outside_peaks(
+                    x, _y_temp, _found, min_separation
+                )
+                if _center is not None:
+                    _kws = local_kws | {f"center{_index}_start": _center}
+            _params = cls.guess_peak_start_params(x, _y_temp, _index, **_kws)
+            _peaks[_index] = _params
+            _profile = cls.func(_params, x)
+            _width = cls._numerical_fwhm(x, _profile)
+            _found.append((_params[cls.center_param_index], _width))
+            _y_temp = _y_temp - _profile
+        _peak_params = tuple(_p for _i in range(cls.num_peaks) for _p in _peaks[_i])
+        return cls.sort_fitted_peaks_by_position(_peak_params + bg_params)
 
     @classmethod
     def estimate_background_params(
@@ -484,6 +539,62 @@ class FitFuncBase(metaclass=FitFuncMeta):
             if x[_range[0]] <= x0 <= x[_range[-1]]:
                 return _range
         return np.array([])
+
+    @staticmethod
+    def _numerical_fwhm(x: ndarray, profile: ndarray) -> float:
+        """
+        Get the numerical FWHM of a single peak profile.
+
+        Parameters
+        ----------
+        x : ndarray
+            The x points of the data.
+        profile : ndarray
+            The function values of the peak at the x points.
+
+        Returns
+        -------
+        float
+            The width of the region where the profile is at least half its maximum.
+        """
+        _above = x[profile >= 0.5 * profile.max()]
+        return _above[-1] - _above[0] if _above.size > 1 else x[1] - x[0]
+
+    @staticmethod
+    def _find_center_outside_peaks(
+        x: ndarray,
+        y: ndarray,
+        found: list[tuple[float, float]],
+        min_separation: float,
+    ) -> float | None:
+        """
+        Find the maximum of y outside the zones around already found peaks.
+
+        Parameters
+        ----------
+        x : ndarray
+            The x points of the data.
+        y : ndarray
+            The (residual) data values.
+        found : list[tuple[float, float]]
+            The (center, FWHM) tuples of the peaks which have already been found.
+        min_separation : float
+            The minimum distance to found peaks in multiples of their FWHM.
+
+        Returns
+        -------
+        float | None
+            The x position of the maximum, or None if the exclusion is disabled,
+            no peaks have been found yet, or no data points remain.
+        """
+        if min_separation <= 0 or not found:
+            return None
+        _mask = np.ones(x.shape, dtype=bool)
+        for _x0, _fwhm in found:
+            _mask &= np.abs(x - _x0) > min_separation * _fwhm
+        if not _mask.any():
+            return None
+        return x[np.where(_mask, y, -np.inf).argmax()]
 
     @classmethod
     def sort_fitted_peaks_by_position(

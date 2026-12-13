@@ -1,6 +1,6 @@
 # This file is part of pydidas.
 #
-# Copyright 2024 - 2025, Helmholtz-Zentrum Hereon
+# Copyright 2024 - 2026, Helmholtz-Zentrum Hereon
 # SPDX-License-Identifier: GPL-3.0-only
 #
 # pydidas is free software: you can redistribute it and/or modify
@@ -20,7 +20,7 @@ Module with the FitDoublePeak Plugin which can be used to fit a double peak in 1
 """
 
 __author__ = "Malte Storm"
-__copyright__ = "Copyright 2024 - 2025, Helmholtz-Zentrum Hereon"
+__copyright__ = "Copyright 2024 - 2026, Helmholtz-Zentrum Hereon"
 __license__ = "GPL-3.0-only"
 __maintainer__ = "Malte Storm"
 __status__ = "Production"
@@ -33,7 +33,7 @@ from pydidas.core.generic_params import fit_multi_peak_params
 from pydidas.plugins import BaseFitPlugin
 
 
-_2PEAK_PARAMS = fit_multi_peak_params(2)
+_2PEAK_PARAMS = [*fit_multi_peak_params(2), "fit_min_peak_separation"]
 _FUNC_CHOICES = FitFuncMeta.get_fitter_names_with_num_peaks(2)
 _DEFAULTS = BaseFitPlugin.default_params.copy() | get_generic_param_collection(
     *_2PEAK_PARAMS
@@ -76,6 +76,11 @@ class FitDoublePeak(BaseFitPlugin):
     *Fit sigma rejection threshold* will be handled as failed and will return NaN
     values. Adjusting the rejection threshold will allow to modify the goodness of the
     fits to accept.
+
+    The *Minimum peak separation* parameter (in multiples of the peak FWHM) defines how
+    far a new peak must be from already found peaks when estimating starting values.
+    Structure closer than this is treated as an asymmetry of the existing peak. Set it
+    to 0 to disable this behaviour.
     """
 
     plugin_name = "Fit double peak"

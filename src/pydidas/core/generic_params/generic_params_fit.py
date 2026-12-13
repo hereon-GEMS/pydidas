@@ -147,6 +147,22 @@ GENERIC_PARAMS_FIT = (
                 "'None' will not impose any limits on the peak height."
             ),
         },
+        "fit_min_peak_separation": {
+            "type": float,
+            "default": 0.0,
+            "name": "Minimum peak separation",
+            "choices": None,
+            "allow_None": False,
+            "unit": "",
+            "tooltip": (
+                "The minimum distance between peaks for the automatic starting "
+                "guess, given in multiples of the peak FWHM. When searching for"
+                " the next peak, the area within this distance of already found"
+                " peaks is ignored, so that shoulders and asymmetries of a peak"
+                " are not mistaken for separate peaks. Only used for the "
+                "automatic starting guess in multi-peak fits."
+            ),
+        },
         "fit_func": {
             "type": str,
             "default": "Gaussian",

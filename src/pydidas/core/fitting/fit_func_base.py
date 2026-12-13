@@ -344,6 +344,8 @@ class FitFuncBase(metaclass=FitFuncMeta):
             y_res: ndarray, found: list[tuple[float, float]]
         ) -> float | None:
             """Find the maximum of the residual outside the zones of the found peaks."""
+            if _min_separation <= 0:
+                return None
             _mask = np.ones(x.shape, dtype=bool)
             for _x0, _fwhm in found:
                 _mask &= np.abs(x - _x0) > _min_separation * _fwhm
@@ -395,7 +397,11 @@ class FitFuncBase(metaclass=FitFuncMeta):
                 _new_kwargs[f"center{_i}_start"] = _params1[
                     cls.param_labels.index(f"center{_i}")
                 ]
-        _order = [int(_i) for _i in np.argsort(cls.amplitude(_params1))[::-1]]
+        _order = (
+            [int(_i) for _i in np.argsort(cls.amplitude(_params1))[::-1]]
+            if _min_separation > 0
+            else None
+        )
         _params = _calc_starting_params(_new_kwargs, order=_order)
         return _params
 
